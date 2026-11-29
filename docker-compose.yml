@@ -2,13 +2,16 @@ services:
   remote-access-api:
     build:
       context: .
-      dockerfile: RemoteAccess.Api/Dockerfile
+      dockerfile: src/Core/RemoteAccess.Api/Dockerfile
     image: remote-access-api:latest
     container_name: remote-access-api
     ports:
       - "8080:8080"
+      - "127.0.0.1:5080:5080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - Jwt__Secret=${JWT_SECRET:-}
+      - Signaling__BaseUrl=${SIGNALING_GRPC_URL:-http://host.docker.internal:5101}
       - Kestrel__Endpoints__Http__Url=http://+:8080
       - Kestrel__Endpoints__Grpc__Url=http://+:5080
     restart: unless-stopped

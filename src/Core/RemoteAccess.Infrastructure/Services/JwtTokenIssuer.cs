@@ -38,14 +38,6 @@ public sealed class JwtTokenIssuer : ITokenIssuer
         return CreateToken(new TokenContext(userId, login));
     }
 
-    /// <inheritdoc />
-    public Task<Token> RefreshToken(string token)
-    {
-        var decodedJwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
-        var identity = new ClaimsIdentity(new GenericIdentity(decodedJwt.Subject), decodedJwt.Claims);
-        return Task.FromResult(IssueToken(identity));
-    }
-
     /// <summary/>
     private Token IssueToken(ClaimsIdentity identity)
     {

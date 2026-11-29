@@ -36,7 +36,7 @@ public class DevicesDataProvider : IDeviceDataProvider
         return await AddAvailability(_mapper.Map<List<DeviceModel>>(devices), cancellationToken);
     }
 
-    public async Task<List<DeviceModel>> SearchDevices(string search, CancellationToken cancellationToken)
+    public async Task<List<DeviceModel>> SearchDevices(string search, int page, int pageSize, CancellationToken cancellationToken)
     {
         var isDeviceId = Guid.TryParse(search, out var id);
         var deviceId = new DeviceId(id);
@@ -45,6 +45,9 @@ public class DevicesDataProvider : IDeviceDataProvider
             .AsNoTracking()
             .Where(device => (isDeviceId && device.Id == deviceId) || device.Name.ToLower().Contains(name))
             .OrderBy(device => device.CreatedAt)
+            .ThenBy(device => device.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
 
         return await AddAvailability(_mapper.Map<List<DeviceModel>>(devices), cancellationToken);

@@ -34,9 +34,10 @@ namespace RemoteAccess.Api.Controllers
 
         [HttpGet("search")]
         [ProducesResponseType(typeof(List<DeviceModel>), StatusCodes.Status200OK)]
-        public Task<List<DeviceModel>> SearchDevices([FromQuery] string? search, CancellationToken cancellationToken)
+        public Task<List<DeviceModel>> SearchDevices([FromQuery] string? search, CancellationToken cancellationToken,
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            return _sender.Send(new SearchDevicesQuery(search ?? string.Empty), cancellationToken);
+            return _sender.Send(new SearchDevicesQuery(search ?? string.Empty, page, pageSize), cancellationToken);
         }
 
         [HttpPost("register")]

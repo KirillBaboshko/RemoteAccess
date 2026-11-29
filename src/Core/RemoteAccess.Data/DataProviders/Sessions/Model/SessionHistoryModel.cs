@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using RemoteAccess.Contracts.Signaling.Sessions;
 
 namespace RemoteAccess.Data.DataProviders.Sessions.Model;
 
@@ -9,7 +8,7 @@ public sealed record SessionHistoryModel(
     Guid TargetUserId,
     Guid SourceDeviceId,
     Guid TargetDeviceId,
-    [property: JsonConverter(typeof(JsonStringEnumConverter<HistoryState>))] HistoryState State,
+    [property: JsonConverter(typeof(JsonStringEnumConverter<SessionHistoryState>))] SessionHistoryState State,
     string? EndReason,
     DateTime CreatedAt,
     DateTime? AcceptedAt,

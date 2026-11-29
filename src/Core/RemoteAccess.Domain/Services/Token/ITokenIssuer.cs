@@ -18,11 +18,4 @@ public interface ITokenIssuer
     /// <param name="login">Логин пользователя</param>
     /// <returns><see cref="Token"/></returns>
     Task<Token> CreateToken(Guid userId, string login);
-
-    /// <summary>
-    /// Обновление токена
-    /// </summary>
-    /// <param name="token">Обновляемый токен</param>
-    /// <returns><see cref="Token"/></returns>
-    Task<Token> RefreshToken(string token);
 }

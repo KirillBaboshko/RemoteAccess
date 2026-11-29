@@ -1,7 +1,8 @@
 namespace RemoteAccess.Domain.Models.Users;
 
 using Microsoft.AspNetCore.Identity;
-using RemoteAccess.Common.Domain;
+using System.Security.Cryptography;
+using System.Text;
 using RemoteAccess.Domain.Models.Devices;
 
 /// <summary>
@@ -56,35 +57,33 @@ public class User : IdentityUser<Guid>
     /// <summary>
     /// Конструктор для создания пользователя
     /// </summary>
-    public User(string email, string password)
+    public User(string email)
     {
         Id = Guid.NewGuid();
         Email = email.ToLowerInvariant();
-        PasswordSalt = GenerateSalt();
-        PasswordHash = HashPassword(password, PasswordSalt);
+        PasswordSalt = string.Empty;
         _devices = new();
         CreatedAt = DateTime.UtcNow;
-        IsEmailConfirmed = false;
     }
-    
-    public User(UserEmail emailUser, string password)
+
+    public void SetPassword(IPasswordHasher<User> hasher, string password)
     {
-        Id = Guid.NewGuid();
-        Email = emailUser.Email.ToLowerInvariant();
-        PasswordSalt = GenerateSalt();
-        PasswordHash = HashPassword(password, PasswordSalt);
-        _devices = new();
-        CreatedAt = DateTime.UtcNow;
-        IsEmailConfirmed = emailUser.Confirmed;
+        PasswordHash = hasher.HashPassword(this, password);
+        PasswordSalt = string.Empty;
     }
-    
-    /// <summary>
-    /// Проверка пароля
-    /// </summary>
-    public bool CheckPassword(string password)
+
+    public PasswordVerificationResult VerifyPassword(IPasswordHasher<User> hasher, string password)
     {
-        var hash = HashPassword(password, PasswordSalt);
-        return PasswordHash == hash;
+        if (string.IsNullOrEmpty(PasswordHash)) return PasswordVerificationResult.Failed;
+        if (string.IsNullOrEmpty(PasswordSalt))
+            return hasher.VerifyHashedPassword(this, PasswordHash, password);
+
+        var candidate = SHA256.HashData(Encoding.UTF8.GetBytes(password + PasswordSalt));
+        Span<byte> stored = stackalloc byte[32];
+        return Convert.TryFromBase64String(PasswordHash, stored, out var size) && size == stored.Length
+            && CryptographicOperations.FixedTimeEquals(candidate, stored)
+            ? PasswordVerificationResult.SuccessRehashNeeded
+            : PasswordVerificationResult.Failed;
     }
 
     /// <summary>
@@ -128,22 +127,5 @@ public class User : IdentityUser<Guid>
     private void MarkAsUpdated()
     {
         UpdatedAt = DateTime.UtcNow;
-    }
-
-    private static string GenerateSalt()
-    {
-        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-        var random = new Random();
-        return new string(Enumerable.Repeat(chars, 10)
-            .Select(s => s[random.Next(s.Length)]).ToArray());
-    }
-
-    private static string HashPassword(string password, string salt)
-    {
-        using var sha256 = System.Security.Cryptography.SHA256.Create();
-        var combined = password + salt;
-        var bytes = System.Text.Encoding.UTF8.GetBytes(combined);
-        var hash = sha256.ComputeHash(bytes);
-        return Convert.ToBase64String(hash);
     }
 }

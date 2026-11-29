@@ -5,8 +5,10 @@ namespace RemoteAccess.Domain.Models.Devices;
 /// <summary>
 /// Strongly-typed идентификатор устройства
 /// </summary>
-public sealed record DeviceId(Guid Value) : StronglyTypedId<Guid>(Value)
+public sealed record DeviceId(Guid Value) : StronglyTypedId<Guid>(Value), IComparable<DeviceId>
 {
+    public int CompareTo(DeviceId? other) => other is null ? 1 : Value.CompareTo(other.Value);
+
     /// <summary>
     /// Создание нового идентификатора
     /// </summary>

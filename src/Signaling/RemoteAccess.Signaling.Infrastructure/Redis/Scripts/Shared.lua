@@ -28,6 +28,7 @@ local function releaseDevice(device, sessionId)
     if redis.call('GET', k) == sessionId then redis.call('DEL', k) end
 end
 local function record(session)
+    local previous = redis.call('HGET', sessionEventPositions, session.id)
     if previous then redis.call('XDEL', events, previous) end
     local position = redis.call('XADD', events, '*', 'session', cjson.encode(session))
     redis.call('HSET', sessionEventPositions, session.id, position)

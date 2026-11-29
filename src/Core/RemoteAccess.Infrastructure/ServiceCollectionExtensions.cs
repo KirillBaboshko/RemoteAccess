@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using RemoteAccess.Domain.Models.Users;
 using Microsoft.Extensions.DependencyInjection;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Data.DataProviders.Users;
@@ -27,6 +29,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
+        services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddOptions<SignalingApiSettings>().BindConfiguration("Signaling")
             .Validate(settings => settings.BaseUrl is { IsAbsoluteUri: true, Scheme: "http" or "https" }
                 && settings.Timeout > TimeSpan.Zero,

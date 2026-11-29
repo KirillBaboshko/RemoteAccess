@@ -1,4 +1,5 @@
 using AutoMapper;
+using RemoteAccess.Signaling.Domain.Exceptions;
 using MediatR;
 using Microsoft.Extensions.Options;
 using RemoteAccess.Signaling.Clients.Signaling.Models;
@@ -27,11 +28,17 @@ public sealed class RequestConnectionHandler : IRequestHandler<RequestConnection
 
     public async Task<SessionModel> Handle(RequestConnectionCommand request, CancellationToken cancellationToken)
     {
-        foreach (var deviceId in new[] { request.Request.SourceDeviceId, request.Request.TargetDeviceId })
-        {
-            var access = await _devices.GetAccess(deviceId, request.Caller.AccessToken, cancellationToken);
-            await _state.UpdateDeviceStatusAsync(deviceId, access?.IsOnline == true, cancellationToken);
-        }
+        var token = request.Caller.AccessToken;
+        var sourceAccess = await _devices.GetAccess(request.Request.SourceDeviceId, token, cancellationToken);
+        if (sourceAccess?.IsOwner != true) throw new SignalingException(ValidationErrorMessages.OwnerRequired);
+        if (!sourceAccess.IsOnline) throw new SignalingException(ValidationErrorMessages.DeviceOffline);
+
+        var targetAccess = await _devices.GetAccess(request.Request.TargetDeviceId, token, cancellationToken);
+        if (targetAccess is null) throw new SignalingException(ValidationErrorMessages.DeviceNotFound);
+        if (!targetAccess.IsOnline) throw new SignalingException(ValidationErrorMessages.DeviceOffline);
+
+        await _state.UpdateDeviceStatusAsync(request.Request.SourceDeviceId, sourceAccess.IsOnline, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, cancellationToken);
         var source = new SessionParticipant(request.Caller.UserId, request.Request.SourceDeviceId, request.Caller.ConnectionId);
         var session = await _state.CreateSessionAsync(source, request.Request.TargetDeviceId, _options.PendingTimeout, cancellationToken);
         return _mapper.Map<SessionModel>(session);

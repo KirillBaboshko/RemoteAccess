@@ -35,7 +35,16 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
             PageSize = filter.PageSize
         };
         if (filter.DeviceId is { } deviceId) request.DeviceId = deviceId.ToString();
-        if (filter.State is { } state) request.State = state;
+        if (filter.State is { } state)
+        {
+            request.State = state switch
+            {
+                SessionHistoryState.Rejected => HistoryState.Rejected,
+                SessionHistoryState.Ended => HistoryState.Ended,
+                SessionHistoryState.Expired => HistoryState.Expired,
+                _ => throw new InvalidOperationException(ValidationErrorMessages.HistoryStateInvalid)
+            };
+        }
 
         var page = await Call(options => _client.GetListAsync(request, options), cancellationToken);
         return new(page.Items.Select(ToModel).ToList(), page.TotalCount, page.Page, page.PageSize);
@@ -88,7 +97,14 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
 
     private static SessionHistoryModel ToModel(SessionHistoryItem item) => new(
         Guid.Parse(item.SessionId), Guid.Parse(item.SourceUserId), Guid.Parse(item.TargetUserId),
-        Guid.Parse(item.SourceDeviceId), Guid.Parse(item.TargetDeviceId), item.State,
+        Guid.Parse(item.SourceDeviceId), Guid.Parse(item.TargetDeviceId),
+        item.State switch
+        {
+            HistoryState.Rejected => SessionHistoryState.Rejected,
+            HistoryState.Ended => SessionHistoryState.Ended,
+            HistoryState.Expired => SessionHistoryState.Expired,
+            _ => throw new SessionHistoryUnavailableException(new InvalidDataException(ValidationErrorMessages.HistoryStateInvalid))
+        },
         item.HasEndReason ? item.EndReason : null, item.CreatedAt.ToDateTime(), item.AcceptedAt?.ToDateTime(),
         item.ConnectedAt?.ToDateTime(), item.EndedAt?.ToDateTime(), item.HasDurationSeconds ? item.DurationSeconds : null);
 }

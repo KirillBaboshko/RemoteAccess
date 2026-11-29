@@ -42,6 +42,12 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         /// </summary>
         public const string PasswordRequired = "Требуется пароль";
 
+        public const string InvalidCredentials = "Неверный логин или пароль";
+        public const string JwtSecretRequired = "Не задан секрет подписи JWT";
+        public const string SearchPageInvalid = "Укажите допустимый номер страницы, начиная с 1";
+        public const string SearchPageSizeInvalid = "Размер страницы должен быть от 1 до 100";
+        public const string HistoryStateInvalid = "Недопустимое состояние сеанса";
+
         /// <summary>
         /// Требуется логин
         /// </summary>
