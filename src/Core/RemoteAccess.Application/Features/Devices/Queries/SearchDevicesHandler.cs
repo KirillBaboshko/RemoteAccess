@@ -15,6 +15,6 @@ public sealed class SearchDevicesHandler : IRequestHandler<SearchDevicesQuery, L
 
     public Task<List<DeviceModel>> Handle(SearchDevicesQuery request, CancellationToken cancellationToken)
     {
-        return _devicesDataProvider.SearchDevices(request.Search.Trim(), cancellationToken);
+        return _devicesDataProvider.SearchDevices(request.Search.Trim(), request.Page, request.PageSize, cancellationToken);
     }
 }

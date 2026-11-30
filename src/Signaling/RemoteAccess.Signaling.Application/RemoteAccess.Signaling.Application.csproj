@@ -1,0 +1,129 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RemoteAccess.Signaling.Domain\RemoteAccess.Signaling.Domain.csproj" />
+    <ProjectReference Include="..\RemoteAccess.Signaling.Clients\RemoteAccess.Signaling.Clients.csproj" />
+    <ProjectReference Include="..\RemoteAccess.Signaling.Data\RemoteAccess.Signaling.Data.csproj" />
+    <ProjectReference Include="..\..\Common\RemoteAccess.Common.Application\RemoteAccess.Common.Application.csproj" />
+    <PackageReference Include="MediatR" Version="14.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="AutoMapper" Version="14.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features\Sessions\Queries\SessionHistoryQuery.cs">
+      <DependentUpon>GetSessionHistoryHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Queries\SessionHistoryQueryValidator.cs">
+      <DependentUpon>SessionHistoryQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Queries\SessionHistoryFilterValidator.cs">
+      <DependentUpon>SessionHistoryQueryValidator.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Queries\SessionHistoryByIdQuery.cs">
+      <DependentUpon>GetSessionHistoryByIdHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Queries\SessionHistoryByIdQueryValidator.cs">
+      <DependentUpon>SessionHistoryByIdQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Ice\Queries\GetIceConfigurationQuery.cs">
+      <DependentUpon>GetIceConfigurationHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Ice\Queries\GetIceConfigurationQueryValidator.cs">
+      <DependentUpon>GetIceConfigurationQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Hosts\Commands\ConnectClientCommand.cs">
+      <DependentUpon>ConnectClientHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Hosts\Commands\ConnectClientCommandValidator.cs">
+      <DependentUpon>ConnectClientCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Hosts\Commands\DisconnectClientCommand.cs">
+      <DependentUpon>DisconnectClientHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Hosts\Commands\RegisterHostCommand.cs">
+      <DependentUpon>RegisterHostHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Hosts\Commands\RegisterHostCommandValidator.cs">
+      <DependentUpon>RegisterHostCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\RequestConnectionCommand.cs">
+      <DependentUpon>RequestConnectionHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\RequestConnectionCommandValidator.cs">
+      <DependentUpon>RequestConnectionCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\RespondToRequestCommand.cs">
+      <DependentUpon>RespondToRequestHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\RespondToRequestCommandValidator.cs">
+      <DependentUpon>RespondToRequestCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\EndSessionCommand.cs">
+      <DependentUpon>EndSessionHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\EndSessionCommandValidator.cs">
+      <DependentUpon>EndSessionCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Commands\ExpireSessionsCommand.cs">
+      <DependentUpon>ExpireSessionsHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Queries\GetSessionQuery.cs">
+      <DependentUpon>GetSessionHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Queries\GetSessionQueryValidator.cs">
+      <DependentUpon>GetSessionQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Models\ConnectionRequestValidator.cs">
+      <DependentUpon>ConnectionRequest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Sessions\Models\SessionOptionsValidator.cs">
+      <DependentUpon>SessionOptions.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Models\SignalingCallerValidator.cs">
+      <DependentUpon>SignalingCaller.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features\WebRtc\Commands\SendOfferCommand.cs">
+      <DependentUpon>SendOfferHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\SendOfferCommandValidator.cs">
+      <DependentUpon>SendOfferCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\SendAnswerCommand.cs">
+      <DependentUpon>SendAnswerHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\SendAnswerCommandValidator.cs">
+      <DependentUpon>SendAnswerCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\SendIceCandidateCommand.cs">
+      <DependentUpon>SendIceCandidateHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\SendIceCandidateCommandValidator.cs">
+      <DependentUpon>SendIceCandidateCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\ReportConnectionStateCommand.cs">
+      <DependentUpon>ReportConnectionStateHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Commands\ReportConnectionStateCommandValidator.cs">
+      <DependentUpon>ReportConnectionStateCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\WebRtc\Models\ConnectionStateMessageValidator.cs">
+      <DependentUpon>ConnectionStateMessage.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Devices\Queries\DeviceAvailabilityQuery.cs">
+      <DependentUpon>GetDeviceAvailabilityHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Devices\Commands\NotifyDeviceStatusChangedCommand.cs">
+      <DependentUpon>NotifyDeviceStatusChangedHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Devices\Commands\NotifyDeviceStatusChangedCommandValidator.cs">
+      <DependentUpon>NotifyDeviceStatusChangedCommand.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+</Project>

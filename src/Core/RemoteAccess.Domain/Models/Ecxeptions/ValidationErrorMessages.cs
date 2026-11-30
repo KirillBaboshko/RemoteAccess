@@ -11,6 +11,9 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         /// </summary>
         public const string DeviceOwnerIdRequired = "Требуется идентификатор пользователя устройства";
         public const string DeviceIdRequired = "Требуется идентификатор устройства";
+        public const string DeviceIdInvalid = "Некорректный идентификатор устройства";
+        public const string DeviceNotFound = "Устройство не найдено";
+        public const string GrpcRequestFailed = "Не удалось выполнить внутренний запрос устройств";
         public const string DeviceNameRequired = "Требуется название устройства";
         public const string DeviceSearchRequired = "Укажите идентификатор или название устройства для поиска";
         public const string DeviceInvalidPlatformType = "Недопустимый тип платформы устройства";
@@ -18,8 +21,13 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         public const string DeviceOwnerMismatch = "Владелец устройства не совпадает с авторизованным пользователем";
         public const string DeviceNotOwnedByUser = "Устройство не принадлежит пользователю";
         public const string DeviceRemovedDuringStatusUpdate = "Устройство удалено во время обновления статуса";
+        public const string DeviceAvailabilityUnavailable = "Не удалось получить актуальную доступность устройств, попробуйте позже";
+        public const string SignalingSettingsInvalid = "Некорректно настроены адрес или таймаут сервиса Signaling";
+        public const string HistoryUnavailable = "История сеансов временно недоступна";
+        public const string HistoryNotFound = "Запись истории не найдена";
+        public const string RequestInvalid = "Некорректные параметры запроса";
         public const string UserIdRequired = "Требуется идентификатор пользователя";
-        public const string UserIdMissingFromToken = "В токене отсутствует корректный идентификатор пользователя";
+        public const string UserIdMissingFromToken = Common.Security.ValidationErrorMessages.UserIdMissingFromToken;
         public const string UserIdNotNull = "Идентификатор пользователя не может быть пустым";
         /// <summary>
         /// Превышена максимальная длина
@@ -33,6 +41,12 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         /// Требуется пароль
         /// </summary>
         public const string PasswordRequired = "Требуется пароль";
+
+        public const string InvalidCredentials = "Неверный логин или пароль";
+        public const string JwtSecretRequired = "Не задан секрет подписи JWT";
+        public const string SearchPageInvalid = "Укажите допустимый номер страницы, начиная с 1";
+        public const string SearchPageSizeInvalid = "Размер страницы должен быть от 1 до 100";
+        public const string HistoryStateInvalid = "Недопустимое состояние сеанса";
 
         /// <summary>
         /// Требуется логин

@@ -27,6 +27,7 @@ public class AuthenticationController : ControllerBase
     }
 
     [HttpPost("login")]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(AuthResult), StatusCodes.Status200OK)]
     public Task<AuthResult> Login([FromBody] AuthDataInfo dataInfo, CancellationToken cancellationToken)
     {

@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using RemoteAccess.Domain.Models.Users;
 using Microsoft.Extensions.DependencyInjection;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Data.DataProviders.Users;
@@ -9,6 +11,13 @@ using RemoteAccess.Infrastructure.Database;
 using RemoteAccess.Infrastructure.DataProviders;
 using RemoteAccess.Infrastructure.Repositories;
 using RemoteAccess.Infrastructure.Services;
+using RemoteAccess.Infrastructure.Clients;
+using RemoteAccess.Infrastructure.Settings;
+using RemoteAccess.Contracts.Signaling.Devices;
+using RemoteAccess.Contracts.Signaling.Sessions;
+using RemoteAccess.Data.DataProviders.Sessions;
+using RemoteAccess.Domain.Models.Ecxeptions;
+using Microsoft.Extensions.Options;
 
 namespace RemoteAccess.Infrastructure;
 
@@ -19,6 +28,19 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
+        services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.AddOptions<SignalingApiSettings>().BindConfiguration("Signaling")
+            .Validate(settings => settings.BaseUrl is { IsAbsoluteUri: true, Scheme: "http" or "https" }
+                && settings.Timeout > TimeSpan.Zero,
+                ValidationErrorMessages.SignalingSettingsInvalid).ValidateOnStart();
+        services.AddGrpcClient<DeviceAvailability.DeviceAvailabilityClient>((provider, options) =>
+            options.Address = provider.GetRequiredService<IOptions<SignalingApiSettings>>().Value.BaseUrl);
+        services.AddScoped<IDeviceAvailabilityProvider, SignalingDeviceAvailabilityProvider>();
+        services.AddGrpcClient<SessionHistory.SessionHistoryClient>((provider, options) =>
+            options.Address = provider.GetRequiredService<IOptions<SignalingApiSettings>>().Value.BaseUrl);
+        services.AddScoped<ISessionHistoryProvider, SignalingSessionHistoryProvider>();
+
         // Регистрация DbContext (InMemory для упрощения)
         services.AddDbContext<AppDbContext>(options =>
         {

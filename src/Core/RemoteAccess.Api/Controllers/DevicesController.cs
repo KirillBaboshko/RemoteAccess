@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RemoteAccess.Api.Extensions;
+using RemoteAccess.Common.Extensions;
 using RemoteAccess.Application.Features.Devices.Commands;
 using RemoteAccess.Application.Features.Devices.Models;
 using RemoteAccess.Application.Features.Devices.Queries;
@@ -34,9 +34,10 @@ namespace RemoteAccess.Api.Controllers
 
         [HttpGet("search")]
         [ProducesResponseType(typeof(List<DeviceModel>), StatusCodes.Status200OK)]
-        public Task<List<DeviceModel>> SearchDevices([FromQuery] string? search, CancellationToken cancellationToken)
+        public Task<List<DeviceModel>> SearchDevices([FromQuery] string? search, CancellationToken cancellationToken,
+            [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
         {
-            return _sender.Send(new SearchDevicesQuery(search ?? string.Empty), cancellationToken);
+            return _sender.Send(new SearchDevicesQuery(search ?? string.Empty, page, pageSize), cancellationToken);
         }
 
         [HttpPost("register")]
@@ -44,6 +45,15 @@ namespace RemoteAccess.Api.Controllers
         public Task<DeviceRegistrationResult> RegisterDevice([FromBody] DeviceInfo deviceInfo, CancellationToken cancellationToken)
         {
             return _sender.Send(new AppendDeviceCommand(deviceInfo, User.GetUserId()), cancellationToken);
+        }
+
+        [HttpGet("{deviceId:guid}/access")]
+        [ProducesResponseType(typeof(DeviceAccessModel), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<DeviceAccessModel>> GetAccess(Guid deviceId, CancellationToken cancellationToken)
+        {
+            var access = await _sender.Send(new DeviceAccessQuery(deviceId, User.GetUserId()), cancellationToken);
+            return access is null ? NotFound() : Ok(access);
         }
 
         [HttpPost("toggle-status")]

@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Data.DataProviders.Users.Model;
 using RemoteAccess.Application.Features.Users.Models;
 using RemoteAccess.Domain.Models.Users;
@@ -16,24 +17,28 @@ public class RegisterUserHandler : IRequestHandler<RegisterUserCommand, AuthResu
     private readonly IMapper _mapper;
     private readonly IUnitOfWork _unitOfWork;
 
+    private readonly IPasswordHasher<User> _hasher;
+
     public RegisterUserHandler(
         IUsersRepository usersRepository, 
         ITokenIssuer tokenIssuer, 
         IMapper mapper,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IPasswordHasher<User> hasher)
     {
         _usersRepository = usersRepository;
         _tokenIssuer = tokenIssuer;
         _mapper = mapper;
         _unitOfWork = unitOfWork;
+        _hasher = hasher;
     }
 
     public async Task<AuthResult> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
     {
-        var user = new User(request.DataInfo.Login, request.DataInfo.Password);
+        var user = new User(request.DataInfo.Login);
+        user.SetPassword(_hasher, request.DataInfo.Password);
         await _usersRepository.CreateAsync(user, cancellationToken);
         
-        // Сохранение изменений через UnitOfWork
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var token = await _tokenIssuer.CreateToken(user.Id, user.UserEmail.Email);

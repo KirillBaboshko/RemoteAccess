@@ -3,6 +3,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\RemoteAccess.Domain\RemoteAccess.Domain.csproj" />
 		<ProjectReference Include="..\RemoteAccess.Data\RemoteAccess.Data.csproj" />
+		<ProjectReference Include="..\..\Common\RemoteAccess.Common.Application\RemoteAccess.Common.Application.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -44,6 +45,12 @@
 		</Compile>
 		<Compile Update="Features\Users\Queries\UserProfileQuery.cs">
 			<DependentUpon>GetUserProfileHandler.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Features\Users\Queries\UserSessionsQuery.cs">
+			<DependentUpon>GetUserSessionsHandler.cs</DependentUpon>
+		</Compile>
+		<Compile Update="Features\Users\Queries\UserSessionByIdQuery.cs">
+			<DependentUpon>GetUserSessionByIdHandler.cs</DependentUpon>
 		</Compile>
 		<Compile Update="Features\Devices\Commands\AppendDeviceCommand.cs">
 			<DependentUpon>AppendDeviceHandler.cs</DependentUpon>
