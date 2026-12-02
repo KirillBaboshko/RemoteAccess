@@ -31,4 +31,7 @@
       <DependentUpon>CoreApiSettings.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Common/RemoteAccess.Common.EntityFrameworkCore/RemoteAccess.Common.EntityFrameworkCore.csproj" />
+  </ItemGroup>
 </Project>

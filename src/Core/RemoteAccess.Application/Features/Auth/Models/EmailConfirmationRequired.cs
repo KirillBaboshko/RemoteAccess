@@ -1,6 +1,6 @@
 using RemoteAccess.Domain.Services.Token;
 
-namespace RemoteAccess.Application.Features.Users.Models;
+namespace RemoteAccess.Application.Features.Auth.Models;
 
 public abstract record LoginResult;
 

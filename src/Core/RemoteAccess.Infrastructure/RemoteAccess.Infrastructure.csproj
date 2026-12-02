@@ -24,4 +24,7 @@
     <Configurations>Debug;Release;Core</Configurations>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../Common/RemoteAccess.Common.EntityFrameworkCore/RemoteAccess.Common.EntityFrameworkCore.csproj" />
+  </ItemGroup>
 </Project>

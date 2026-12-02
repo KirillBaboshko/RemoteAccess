@@ -1,3 +1,4 @@
+using RemoteAccess.Common.EntityFrameworkCore.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;

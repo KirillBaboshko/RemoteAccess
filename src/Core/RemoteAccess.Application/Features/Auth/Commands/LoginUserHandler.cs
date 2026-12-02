@@ -3,13 +3,13 @@ using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Domain.Models.Ecxeptions;
 using RemoteAccess.Domain.Models.Users;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Data.DataProviders.Users.Model;
 using RemoteAccess.Domain.Repositories;
 using RemoteAccess.Domain.Services.Token;
 using AutoMapper;
 
-namespace RemoteAccess.Application.Features.Users.Commands;
+namespace RemoteAccess.Application.Features.Auth.Commands;
 
 public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
 {

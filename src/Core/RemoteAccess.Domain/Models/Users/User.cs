@@ -1,3 +1,4 @@
+using RemoteAccess.Domain.Models.Ecxeptions;
 namespace RemoteAccess.Domain.Models.Users;
 
 using Microsoft.AspNetCore.Identity;
@@ -102,7 +103,7 @@ public class User : IdentityUser<Guid>
     {
         if (device.OwnerId != UserId)
         {
-            throw new InvalidOperationException("Device owner does not match user.");
+            throw new InvalidOperationException(ValidationErrorMessages.DeviceNotOwnedByUser);
         }
         _devices.Add(device);
         MarkAsUpdated();
@@ -115,7 +116,7 @@ public class User : IdentityUser<Guid>
     {
         if (device.OwnerId != UserId)
         {
-            throw new InvalidOperationException("Device owner does not match user.");
+            throw new InvalidOperationException(ValidationErrorMessages.DeviceNotOwnedByUser);
         }
         _devices.Remove(device);
         MarkAsUpdated();

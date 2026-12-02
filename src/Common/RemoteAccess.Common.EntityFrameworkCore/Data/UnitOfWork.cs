@@ -1,7 +1,8 @@
+using RemoteAccess.Common.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace RemoteAccess.Common.Data;
+namespace RemoteAccess.Common.EntityFrameworkCore.Data;
 
 /// <summary>
 /// Реализация Unit of Work для управления транзакциями и сохранением изменений
@@ -23,7 +24,14 @@ public class UnitOfWork : IUnitOfWork
     /// <inheritdoc />
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        return await _dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException error)
+        {
+            throw new UnitOfWorkConcurrencyException(error);
+        }
     }
 
     /// <inheritdoc />
@@ -31,7 +39,7 @@ public class UnitOfWork : IUnitOfWork
     {
         if (_currentTransaction != null)
         {
-            throw new InvalidOperationException("Транзакция уже открыта");
+            throw new InvalidOperationException(RemoteAccess.Common.Data.Errors.ValidationErrorMessages.TransactionAlreadyOpen);
         }
 
         _currentTransaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);

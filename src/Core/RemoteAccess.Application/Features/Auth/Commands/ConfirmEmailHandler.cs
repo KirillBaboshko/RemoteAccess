@@ -1,16 +1,17 @@
 using AutoMapper;
 using MediatR;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Common.Data;
+using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Data.DataProviders.Users.Model;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using RemoteAccess.Domain.Repositories;
 using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Domain.Services.Token;
 
-namespace RemoteAccess.Application.Features.Users.Commands;
+namespace RemoteAccess.Application.Features.Auth.Commands;
 
 public sealed class ConfirmEmailHandler(IUsersRepository users, IEmailConfirmationClient notifications,
-    ITokenIssuer tokens, IMapper mapper) : IRequestHandler<ConfirmEmailCommand, AuthResult?>
+    IUnitOfWork unitOfWork, ITokenIssuer tokens, IMapper mapper) : IRequestHandler<ConfirmEmailCommand, AuthResult?>
 {
     public async Task<AuthResult?> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
     {
@@ -21,7 +22,16 @@ public sealed class ConfirmEmailHandler(IUsersRepository users, IEmailConfirmati
 
         if (!await notifications.VerifyAsync(user.Id, request.Email, request.TicketId, request.Code, cancellationToken))
             throw new InvalidOperationException(ValidationErrorMessages.EmailCodeInvalid);
-        if (!await users.TryConfirmEmailAsync(user, cancellationToken)) return null;
+        user.ConfirmEmail();
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UnitOfWorkConcurrencyException)
+        {
+            if (await users.IsEmailConfirmedAsync(user.Id, request.Email, cancellationToken)) return null;
+            throw;
+        }
         return new AuthResult(mapper.Map<UserShortModel>(user), tokens.CreateAccessToken(user));
     }
 }

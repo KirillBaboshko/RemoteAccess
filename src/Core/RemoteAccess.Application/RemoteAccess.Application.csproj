@@ -67,12 +67,7 @@
 		<Compile Update="Features\Devices\Queries\UserDevicesQuery.cs">
 			<DependentUpon>GetUserDevicesHandler.cs</DependentUpon>
 		</Compile>
-		<Compile Update="Features\Devices\Queries\UserDevicesQueryValidator.cs">
-			<DependentUpon>UserDevicesQuery.cs</DependentUpon>
-		</Compile>
-		<Compile Update="Features\Devices\Queries\UserDevicesQuery.cs">
-			<DependentUpon>GetUserDevicesHandler.cs</DependentUpon>
-		</Compile>
+
 		<Compile Update="Features\Devices\Models\DeviceStatusRequestValidator.cs">
 			<DependentUpon>DeviceStatusRequest.cs</DependentUpon>
 		</Compile>
@@ -83,13 +78,29 @@
 			<DependentUpon>SearchDevicesHandler.cs</DependentUpon>
 		</Compile>
 	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="Features\Users\Commands\" />
-	  <Folder Include="Features\Users\Models\" />
-	</ItemGroup>
   <ItemGroup>
-    <Compile Update="Features/Auth/Commands/ConfirmEmailCommand.cs"><DependentUpon>ConfirmEmailHandler.cs</DependentUpon></Compile>
-    <Compile Update="Features/Auth/Commands/ConfirmEmailCommandValidator.cs"><DependentUpon>ConfirmEmailCommand.cs</DependentUpon></Compile>
-    <Compile Update="Features/Auth/Commands/ResendEmailCodeCommand.cs"><DependentUpon>ResendEmailCodeHandler.cs</DependentUpon></Compile>
+    <Compile Update="Features/Auth/Commands/ConfirmEmailCommand.cs">
+      <DependentUpon>ConfirmEmailHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Auth/Commands/ConfirmEmailCommandValidator.cs">
+      <DependentUpon>ConfirmEmailCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Auth/Commands/ResendEmailCodeCommand.cs">
+      <DependentUpon>ResendEmailCodeHandler.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features/Auth/Commands/ResendEmailCodeCommandValidator.cs">
+      <DependentUpon>ResendEmailCodeCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Queries/DeviceAccessQuery.cs">
+      <DependentUpon>GetDeviceAccessHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Queries/DeviceAccessQueryValidator.cs">
+      <DependentUpon>DeviceAccessQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Users/Queries/UserProfileQueryValidator.cs">
+      <DependentUpon>UserProfileQuery.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

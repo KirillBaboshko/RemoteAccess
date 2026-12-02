@@ -8,6 +8,6 @@ namespace RemoteAccess.Data.DataProviders.Users.Model
     {
         public Guid Id { get; init; }
 
-        public string Login { get; init; }
+        public string Login { get; init; } = string.Empty;
     }
 }

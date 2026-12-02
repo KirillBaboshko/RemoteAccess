@@ -12,7 +12,8 @@ namespace RemoteAccess.Data.DataProviders.Users.Model
         public UsersMappingProfile()
         {
             CreateMap<User, UserShortModel>()
-                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id));
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.Login, opt => opt.MapFrom(src => src.UserEmail.Email));
 
             CreateMap<User, UserModel>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))

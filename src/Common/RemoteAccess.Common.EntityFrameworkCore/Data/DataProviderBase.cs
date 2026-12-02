@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace RemoteAccess.Common.Data;
+namespace RemoteAccess.Common.EntityFrameworkCore.Data;
 
 /// <summary>
 /// Базовый класс для провайдеров данных (CQRS - Read Side)

@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using RemoteAccess.Domain.Models.Ecxeptions;
 
-namespace RemoteAccess.Application.Features.Users.Models
+namespace RemoteAccess.Application.Features.Auth.Models
 {
     public class AuthDataInfoValidator : AbstractValidator<AuthDataInfo>
     {

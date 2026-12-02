@@ -1,4 +1,5 @@
-﻿using RemoteAccess.Common.Domain;
+﻿using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Domain;
 using RemoteAccess.Domain.Models.Users;
 
 namespace RemoteAccess.Domain.Models.Devices;
@@ -78,7 +79,7 @@ public class Device : Entity<DeviceId, Guid>
     public void UpdateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Name cannot be empty", nameof(name));
+            throw new ArgumentException(ValidationErrorMessages.DeviceNameRequired, nameof(name));
 
         Name = name;
         MarkAsUpdated();

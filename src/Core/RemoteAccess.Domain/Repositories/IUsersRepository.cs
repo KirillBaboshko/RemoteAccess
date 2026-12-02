@@ -32,5 +32,5 @@ public interface IUsersRepository
     /// </summary>
     void Update(User user);
 
-    Task<bool> TryConfirmEmailAsync(User user, CancellationToken cancellationToken);
+    Task<bool> IsEmailConfirmedAsync(Guid userId, string email, CancellationToken cancellationToken);
 }

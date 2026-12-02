@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace RemoteAccess.Application.Features.Users.Models
+namespace RemoteAccess.Application.Features.Auth.Models
 {
     public class AuthDataInfo
     {

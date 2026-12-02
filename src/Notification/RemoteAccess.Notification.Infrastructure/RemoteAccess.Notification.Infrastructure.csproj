@@ -10,4 +10,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <EmbeddedResource Include="Redis/Scripts/*.lua" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Email/SmtpSettingsValidator.cs">
+      <DependentUpon>SmtpSettings.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
 </Project>

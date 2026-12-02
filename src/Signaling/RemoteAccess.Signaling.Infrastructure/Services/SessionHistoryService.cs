@@ -36,11 +36,13 @@ public sealed class SessionHistoryService : BackgroundService
                 {
                     var entries = await _redis.ReadStreamAsync<RedisSessionRecord>(
                         SignalingRedisKeys.SessionEvents, "session", position, 100, stoppingToken);
+                    using var scope = _scopes.CreateScope();
+                    var repository = scope.ServiceProvider.GetRequiredService<ISessionHistoryRepository>();
+                    var changed = false;
                     foreach (var entry in entries)
                     {
                         if (entry.Value is null)
                         {
-                            position = entry.Id;
                             continue;
                         }
                         var record = entry.Value;
@@ -52,17 +54,14 @@ public sealed class SessionHistoryService : BackgroundService
                         catch (ValidationException error)
                         {
                             _logger.LogError(error, "Пропущена некорректная запись сессии {EntryId}", entry.Id);
-                            position = entry.Id;
                             continue;
                         }
-                        using var scope = _scopes.CreateScope();
-                        await scope.ServiceProvider.GetRequiredService<ISessionHistoryRepository>()
-                            .SaveAsync(session, stoppingToken);
-                        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(stoppingToken);
-                        position = entry.Id;
-                        _logger.LogDebug("Сохранена история сессии {SessionId}: {State}, версия {Version}",
-                            record.Id, record.State, record.Version);
+                        await repository.SaveAsync(session, stoppingToken);
+                        changed = true;
                     }
+                    if (changed)
+                        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(stoppingToken);
+                    if (entries.Count > 0) position = entries[^1].Id;
                     if (entries.Count == 0) await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);
                 }
                 catch (Exception error) when (error is not OperationCanceledException)

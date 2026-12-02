@@ -2,8 +2,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using RemoteAccess.Application.Features.Users.Commands;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Application.Features.Auth.Commands;
+using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Common.Extensions;
 using RemoteAccess.Common.Security;
 

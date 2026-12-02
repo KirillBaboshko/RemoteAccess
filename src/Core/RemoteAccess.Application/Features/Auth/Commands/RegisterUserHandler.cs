@@ -1,13 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Domain.Models.Users;
 using RemoteAccess.Domain.Repositories;
 using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Domain.Services.Token;
 
-namespace RemoteAccess.Application.Features.Users.Commands;
+namespace RemoteAccess.Application.Features.Auth.Commands;
 
 public sealed class RegisterUserHandler(IUsersRepository users, IUnitOfWork unitOfWork, IPasswordHasher<User> hasher,
     ITokenIssuer tokens, IEmailConfirmationClient notifications) : IRequestHandler<RegisterUserCommand, EmailConfirmationRequired>

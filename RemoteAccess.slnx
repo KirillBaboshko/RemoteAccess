@@ -25,6 +25,7 @@
     <BuildType Name="Release" />
   </Configurations>
   <Folder Name="/Common/">
+    <Project Path="src/Common/RemoteAccess.Common.EntityFrameworkCore/RemoteAccess.Common.EntityFrameworkCore.csproj" />
     <Project Path="src/Common/RemoteAccess.Common.RabbitMq/RemoteAccess.Common.RabbitMq.csproj" />
     <Project Path="src\Common\RemoteAccess.Common\RemoteAccess.Common.csproj" />
     <Project Path="src\Common\RemoteAccess.Common.Application\RemoteAccess.Common.Application.csproj" />

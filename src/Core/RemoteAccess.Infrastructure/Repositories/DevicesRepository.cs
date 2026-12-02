@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using RemoteAccess.Common.EntityFrameworkCore.Data;
+using Microsoft.EntityFrameworkCore;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Domain.Models.Devices;
 using RemoteAccess.Domain.Repositories;

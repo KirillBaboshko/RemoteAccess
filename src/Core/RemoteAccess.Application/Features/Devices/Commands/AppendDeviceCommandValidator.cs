@@ -9,12 +9,12 @@ namespace RemoteAccess.Application.Features.Devices.Commands
         public AppendDeviceCommandValidator(IUsersRepository usersRepository)
         {
             RuleFor(x => x.DeviceInfo)
-                .NotNull()
+                .NotNull().WithMessage(ValidationErrorMessages.RequestInvalid)
                 .SetValidator(DeviceInfoValidator.Default);
 
             RuleFor(x => x.AuthenticatedUserId)
                 .Cascade(CascadeMode.Stop)
-                .NotEmpty()
+                .NotEmpty().WithMessage(ValidationErrorMessages.UserIdRequired)
                 .MustAsync(async (id, cancellationToken) =>
                     await usersRepository.GetByIdAsync(id, cancellationToken) is not null)
                 .WithMessage(ValidationErrorMessages.DeviceOwnerNotFound);

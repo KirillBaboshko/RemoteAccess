@@ -3,7 +3,7 @@ using RemoteAccess.Domain.Models.Ecxeptions;
 using RemoteAccess.Domain.Repositories;
 using RemoteAccess.Domain.Services.Email;
 
-namespace RemoteAccess.Application.Features.Users.Commands;
+namespace RemoteAccess.Application.Features.Auth.Commands;
 
 public sealed class ResendEmailCodeHandler(IUsersRepository users, IEmailConfirmationClient notifications)
     : IRequestHandler<ResendEmailCodeCommand>
