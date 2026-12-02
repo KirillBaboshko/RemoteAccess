@@ -14,18 +14,25 @@
     <Project Path="src\Signaling\RemoteAccess.Signaling.Domain\RemoteAccess.Signaling.Domain.csproj" />
     <Project Path="src\Signaling\RemoteAccess.Signaling.Infrastructure\RemoteAccess.Signaling.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Notification/">
+    <Project Path="src/Notification/RemoteAccess.Notification.Application/RemoteAccess.Notification.Application.csproj" />
+    <Project Path="src/Notification/RemoteAccess.Notification.Infrastructure/RemoteAccess.Notification.Infrastructure.csproj" />
+    <Project Path="src/Notification/RemoteAccess.Notification.Worker/RemoteAccess.Notification.Worker.csproj" />
+  </Folder>
   <Configurations>
     <BuildType Name="Core" />
     <BuildType Name="Debug" />
     <BuildType Name="Release" />
   </Configurations>
   <Folder Name="/Common/">
+    <Project Path="src/Common/RemoteAccess.Common.RabbitMq/RemoteAccess.Common.RabbitMq.csproj" />
     <Project Path="src\Common\RemoteAccess.Common\RemoteAccess.Common.csproj" />
     <Project Path="src\Common\RemoteAccess.Common.Application\RemoteAccess.Common.Application.csproj" />
     <Project Path="src\Common\RemoteAccess.Common.Redis.Abstractions\RemoteAccess.Common.Redis.Abstractions.csproj" />
     <Project Path="src\Common\RemoteAccess.Common.Redis\RemoteAccess.Common.Redis.csproj" />
   </Folder>
   <Folder Name="/Contracts/">
+    <Project Path="src/Contracts/RemoteAccess.Contracts.Notification/RemoteAccess.Contracts.Notification.csproj" />
     <Project Path="src\Contracts\RemoteAccess.Contracts.Core\RemoteAccess.Contracts.Core.csproj" />
     <Project Path="src\Contracts\RemoteAccess.Contracts.Signaling\RemoteAccess.Contracts.Signaling.csproj" />
   </Folder>

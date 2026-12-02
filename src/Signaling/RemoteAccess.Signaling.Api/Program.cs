@@ -51,6 +51,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     };
     options.Events = new JwtBearerEvents
     {
+        OnTokenValidated = context =>
+        {
+            if (context.Principal?.FindFirst(RemoteAccess.Common.Security.EmailAuthentication.VerifiedClaim)?.Value != "true")
+                context.Fail(ValidationErrorMessages.TokenRejected);
+            return Task.CompletedTask;
+        },
         OnMessageReceived = context =>
         {
             if (context.Request.Path.StartsWithSegments("/hubs/signaling") &&

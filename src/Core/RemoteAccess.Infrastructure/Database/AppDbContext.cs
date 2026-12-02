@@ -28,7 +28,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.PasswordSalt).IsRequired();
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired(false);
-            entity.Property(e => e.IsEmailConfirmed).IsRequired();
+            entity.Property(e => e.IsEmailConfirmed).IsRequired().IsConcurrencyToken();
 
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Metadata

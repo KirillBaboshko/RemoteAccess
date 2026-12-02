@@ -87,4 +87,9 @@
 	  <Folder Include="Features\Users\Commands\" />
 	  <Folder Include="Features\Users\Models\" />
 	</ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features/Auth/Commands/ConfirmEmailCommand.cs"><DependentUpon>ConfirmEmailHandler.cs</DependentUpon></Compile>
+    <Compile Update="Features/Auth/Commands/ConfirmEmailCommandValidator.cs"><DependentUpon>ConfirmEmailCommand.cs</DependentUpon></Compile>
+    <Compile Update="Features/Auth/Commands/ResendEmailCodeCommand.cs"><DependentUpon>ResendEmailCodeHandler.cs</DependentUpon></Compile>
+  </ItemGroup>
 </Project>

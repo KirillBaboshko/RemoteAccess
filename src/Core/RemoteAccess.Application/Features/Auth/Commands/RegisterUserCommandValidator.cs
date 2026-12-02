@@ -13,6 +13,11 @@ namespace RemoteAccess.Application.Features.Users.Commands
         /// </summary>
         public RegisterUserCommandValidator()
         {
+            RuleFor(x => x.DataInfo.Login)
+                .Must(email => System.Net.Mail.MailAddress.TryCreate(email, out var address)
+                    && address.Address == email && !email.Any(char.IsControl))
+                .When(x => x.DataInfo is not null)
+                .WithMessage(RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages.EmailInvalid);
             RuleFor(x => x.DataInfo)
                 .NotNull()
                 .SetValidator(AuthDataInfoValidator.Default);

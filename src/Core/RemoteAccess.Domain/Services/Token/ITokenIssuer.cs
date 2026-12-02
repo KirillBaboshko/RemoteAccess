@@ -1,21 +1,9 @@
-using RemoteAccess.Domain.Models;
+using RemoteAccess.Domain.Models.Users;
 
 namespace RemoteAccess.Domain.Services.Token;
 
 public interface ITokenIssuer
 {
-    /// <summary>
-    /// Создание токена
-    /// </summary>
-    /// <param name="context"><see cref="TokenContext"/></param>
-    /// <returns><see cref="Token"/></returns>
-    Task<Token> CreateToken(TokenContext context);
-
-    /// <summary>
-    /// Создание токена
-    /// </summary>
-    /// <param name="userId">Идентификатор пользователя</param>
-    /// <param name="login">Логин пользователя</param>
-    /// <returns><see cref="Token"/></returns>
-    Task<Token> CreateToken(Guid userId, string login);
+    Token CreateAccessToken(User user);
+    Token CreateConfirmationToken(User user);
 }

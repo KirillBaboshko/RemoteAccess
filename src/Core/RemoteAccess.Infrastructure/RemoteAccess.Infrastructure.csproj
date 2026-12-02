@@ -8,6 +8,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../Common/RemoteAccess.Common.RabbitMq/RemoteAccess.Common.RabbitMq.csproj" />
+    <ProjectReference Include="../../Contracts/RemoteAccess.Contracts.Notification/RemoteAccess.Contracts.Notification.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Grpc.Net.ClientFactory" Version="2.80.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.13" />

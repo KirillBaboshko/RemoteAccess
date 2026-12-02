@@ -1,4 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using MassTransit;
+using RemoteAccess.Common.RabbitMq;
+using RemoteAccess.Contracts.Notification;
+using RemoteAccess.Domain.Services.Email;
 using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Domain.Models.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +20,7 @@ using RemoteAccess.Infrastructure.Settings;
 using RemoteAccess.Contracts.Signaling.Devices;
 using RemoteAccess.Contracts.Signaling.Sessions;
 using RemoteAccess.Data.DataProviders.Sessions;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using Microsoft.Extensions.Options;
 
 namespace RemoteAccess.Infrastructure;
@@ -29,6 +33,13 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
+        services.AddMassTransit(bus =>
+        {
+            bus.AddRequestClient<IssueEmailCode>(new Uri("queue:" + EmailConfirmationQueues.Issue));
+            bus.AddRequestClient<VerifyEmailCode>(new Uri("queue:" + EmailConfirmationQueues.Verify));
+            bus.UsingRabbitMq((context, config) => config.ConfigureBroker(context));
+        });
+        services.AddScoped<IEmailConfirmationClient, EmailConfirmationClient>();
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddOptions<SignalingApiSettings>().BindConfiguration("Signaling")
             .Validate(settings => settings.BaseUrl is { IsAbsoluteUri: true, Scheme: "http" or "https" }

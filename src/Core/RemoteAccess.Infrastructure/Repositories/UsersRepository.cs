@@ -61,4 +61,20 @@ public class UsersRepository : IUsersRepository
     {
         _context.Users.Update(user);
     }
+    public async Task<bool> TryConfirmEmailAsync(User user, CancellationToken cancellationToken)
+    {
+        user.ConfirmEmail();
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another confirmation may have committed after both requests verified the code.
+            if (await _context.Users.AnyAsync(x => x.Id == user.Id && x.Email == user.Email && x.IsEmailConfirmed, cancellationToken))
+                return false;
+            throw;
+        }
+    }
 }

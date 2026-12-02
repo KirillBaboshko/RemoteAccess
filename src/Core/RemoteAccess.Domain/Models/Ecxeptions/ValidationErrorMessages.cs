@@ -42,6 +42,13 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         /// </summary>
         public const string PasswordRequired = "Требуется пароль";
 
+        public const string EmailInvalid = "Укажите корректный адрес почты";
+        public const string EmailAlreadyRegistered = "Этот адрес уже зарегистрирован";
+        public const string EmailUnconfirmed = "Подтвердите адрес почты";
+        public const string EmailCodeInvalid = "Код неверен или истёк";
+        public const string ConfirmationRateLimited = "Слишком много запросов, попробуйте позже";
+        public const string ConfirmationUnavailable = "Сервис подтверждения почты временно недоступен";
+        public const string ConfirmationTicketInvalid = "Войдите заново для подтверждения почты";
         public const string InvalidCredentials = "Неверный логин или пароль";
         public const string JwtSecretRequired = "Не задан секрет подписи JWT";
         public const string SearchPageInvalid = "Укажите допустимый номер страницы, начиная с 1";
