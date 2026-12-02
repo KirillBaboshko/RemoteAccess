@@ -12,7 +12,7 @@
     <ProjectReference Include="../../Contracts/RemoteAccess.Contracts.Notification/RemoteAccess.Contracts.Notification.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Grpc.Net.ClientFactory" Version="2.80.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.13" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
   </ItemGroup>
 
@@ -26,5 +26,10 @@
 
   <ItemGroup>
     <ProjectReference Include="../../Common/RemoteAccess.Common.EntityFrameworkCore/RemoteAccess.Common.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Database/Migrations/20261202135214_InitialPostgres.Designer.cs">
+      <DependentUpon>20261202135214_InitialPostgres.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

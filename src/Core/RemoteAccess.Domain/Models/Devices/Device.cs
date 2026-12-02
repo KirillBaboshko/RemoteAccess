@@ -12,7 +12,8 @@ public class Device : Entity<DeviceId, Guid>
     /// <summary>
     /// Идентификатор владельца устройства
     /// </summary>
-    public UserId OwnerId { get; private set; } = default!;
+    private Guid _ownerId;
+    public UserId OwnerId => new(_ownerId);
 
     /// <summary>
     /// Название устройства
@@ -47,7 +48,7 @@ public class Device : Entity<DeviceId, Guid>
     public Device(UserId ownerId, string name, PlatformType platformType)
     {
         Id = new DeviceId(Guid.NewGuid());
-        OwnerId = ownerId ?? throw new ArgumentNullException(nameof(ownerId));
+        _ownerId = (ownerId ?? throw new ArgumentNullException(nameof(ownerId))).Value;
         Name = name ?? throw new ArgumentNullException(nameof(name));
         PlatformType = platformType;
         Status = DeviceStatus.Offline;

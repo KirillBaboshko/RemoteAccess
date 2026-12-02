@@ -34,7 +34,7 @@ public static class ValidationErrorMessages
     public const string UnexpectedError = "Не удалось выполнить операцию сигнализации";
     public const string SessionLeaseOptionsInvalid = "Некорректно настроены сроки аренды и период обслуживания сессий";
     public const string InfrastructureSettingsRequired = "Отсутствуют настройки инфраструктуры";
-    public const string DatabaseNameRequired = "Не задано имя базы данных истории сессий";
+    public const string DatabaseConnectionRequired = "Не задана строка подключения ConnectionStrings:Database";
     public const string CoreTimeoutInvalid = "Таймаут обращения к Core должен быть больше нуля";
     public const string IceUrlsRequired = "Список адресов ICE-серверов не должен быть null";
     public const string StunUrlInvalid = "Некорректный адрес STUN-сервера: ожидается stun:host[:port] или stuns:host[:port]";

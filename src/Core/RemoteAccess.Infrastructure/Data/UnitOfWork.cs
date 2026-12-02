@@ -1,4 +1,6 @@
-using RemoteAccess.Common.Data;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Infrastructure.Database;
 
 namespace RemoteAccess.Infrastructure.Data;
@@ -10,5 +12,17 @@ public class UnitOfWork : Common.EntityFrameworkCore.Data.UnitOfWork
 {
     public UnitOfWork(AppDbContext dbContext) : base(dbContext)
     {
+    }
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_Email" })
+        {
+            throw new EmailAlreadyRegisteredException();
+        }
     }
 }

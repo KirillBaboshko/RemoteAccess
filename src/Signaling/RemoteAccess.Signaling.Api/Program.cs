@@ -1,4 +1,5 @@
 using System.Text;
+using RemoteAccess.Signaling.Infrastructure.Database;
 using RemoteAccess.Common.Extensions;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -76,6 +77,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 builder.Services.AddApplication();
 builder.Services.AddAndConfigureInfrastructure(new InfrastructureSettings
 {
+    ConnectionString = builder.Configuration.GetConnectionString("Database") ?? string.Empty,
     RedisSettings = builder.Configuration.GetSection("Redis").Get<RedisClientSettings>() ?? new(),
     SessionSettings = builder.Configuration.GetSection("Sessions").Get<SessionOptions>() ?? new(),
     CoreSettings = builder.Configuration.GetSection("Core").Get<CoreApiSettings>() ?? new(),
@@ -83,6 +85,7 @@ builder.Services.AddAndConfigureInfrastructure(new InfrastructureSettings
 });
 
 var app = builder.Build();
+await app.Services.MigrateDatabaseAsync();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

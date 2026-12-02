@@ -36,7 +36,7 @@ public static class ServiceCollectionExtensions
     {
         settings.Validate();
         return services.AddAndConfigureRedis(settings.RedisSettings)
-            .AddAndConfigureDatabase(settings.DatabaseName)
+            .AddAndConfigureDatabase(settings.ConnectionString)
             .AddAndConfigureGrpcClients(settings.CoreSettings)
             .AddAndConfigureIce(settings.IceSettings)
             .AddRepositories()
@@ -60,9 +60,9 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static IServiceCollection AddAndConfigureDatabase(this IServiceCollection services, string databaseName)
+    private static IServiceCollection AddAndConfigureDatabase(this IServiceCollection services, string connectionString)
     {
-        services.AddDbContext<SignalingDbContext>(options => options.UseInMemoryDatabase(databaseName));
+        services.AddDbContext<SignalingDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IUnitOfWork>(provider => new UnitOfWork(provider.GetRequiredService<SignalingDbContext>()));
         return services;
     }

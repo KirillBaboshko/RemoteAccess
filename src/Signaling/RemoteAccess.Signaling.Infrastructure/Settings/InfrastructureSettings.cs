@@ -10,7 +10,7 @@ public sealed class InfrastructureSettings
     public SessionOptions SessionSettings { get; init; } = new();
     public CoreApiSettings CoreSettings { get; init; } = new();
     public IceSettings IceSettings { get; init; } = new();
-    public string DatabaseName { get; init; } = "RemoteAccessSignalingDb";
+    public string ConnectionString { get; init; } = string.Empty;
 
     internal void Validate() => new InfrastructureSettingsValidator().ValidateAndThrow(this);
 }

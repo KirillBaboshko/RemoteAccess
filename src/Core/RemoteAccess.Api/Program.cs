@@ -1,4 +1,5 @@
 using System.Text;
+using RemoteAccess.Infrastructure.Database;
 using RemoteAccess.Common.Security;
 using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Common.Extensions;
@@ -123,6 +124,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 
 var app = builder.Build();
+await app.Services.MigrateDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {

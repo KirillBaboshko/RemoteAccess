@@ -44,11 +44,8 @@ public class AppDbContext : DbContext
                     id => id.Value,
                     value => new DeviceId(value))
                 .ValueGeneratedNever();
-            entity.Property(e => e.OwnerId)
-                .HasConversion(
-                    id => id.Value,  
-                    value => new UserId(value)) 
-                .IsRequired();
+            entity.Ignore(e => e.OwnerId);
+            entity.Property<Guid>("_ownerId").HasColumnName("OwnerId").IsRequired();
 
             entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
             entity.Property(e => e.PlatformType).IsRequired();
@@ -56,39 +53,14 @@ public class AppDbContext : DbContext
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired(false);
 
-            entity.HasIndex(e => e.OwnerId);
+            entity.HasIndex("_ownerId");
             entity.HasIndex(e => e.Status);
             
-            entity.Property<Guid>("OwnerIdValue").IsRequired();
-            entity.HasIndex("OwnerIdValue");
 
             entity.HasOne<User>()
                 .WithMany(u => u.Devices)
-                .HasForeignKey("OwnerIdValue")
+                .HasForeignKey("_ownerId")
                 .OnDelete(DeleteBehavior.Cascade);
         });
-    }
-    
-    public override int SaveChanges()
-    {
-        SyncShadowProperties();
-        return base.SaveChanges();
-    }
-
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        SyncShadowProperties();
-        return base.SaveChangesAsync(cancellationToken);
-    }
-
-    private void SyncShadowProperties()
-    {
-        foreach (var entry in ChangeTracker.Entries<Device>())
-        {
-            if (entry.State == EntityState.Added || entry.State == EntityState.Modified)
-            {
-                entry.Property("OwnerIdValue").CurrentValue = entry.Entity.OwnerId.Value;
-            }
-        }
     }
 }

@@ -22,7 +22,7 @@ public class UnitOfWork : IUnitOfWork
     }
 
     /// <inheritdoc />
-    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public virtual async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         try
         {

@@ -10,12 +10,34 @@ services:
       - "127.0.0.1:5080:5080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__Database=Host=postgres;Database=remoteaccess_core;Username=remoteaccess;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - RabbitMq__Host=rabbitmq
       - RabbitMq__Password=${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
       - Jwt__Secret=${JWT_SECRET:-}
       - Signaling__BaseUrl=${SIGNALING_GRPC_URL:-http://host.docker.internal:5101}
       - Kestrel__Endpoints__Http__Url=http://+:8080
       - Kestrel__Endpoints__Grpc__Url=http://+:5080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: remoteaccess
+      POSTGRES_DB: remoteaccess_core
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - remoteaccess-postgres:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U remoteaccess -d remoteaccess_core"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
     restart: unless-stopped
 
   notification:
@@ -98,5 +120,6 @@ services:
       retries: 5
 
 volumes:
+  remoteaccess-postgres:
   notification-rabbitmq:
   signaling-redis:

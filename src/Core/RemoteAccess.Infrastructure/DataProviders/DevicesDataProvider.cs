@@ -26,10 +26,9 @@ public class DevicesDataProvider : IDeviceDataProvider
 
     public async Task<List<DeviceModel>> GetDevicesByOwnerId(Guid ownerId, CancellationToken cancellationToken)
     {
-        var userId = new UserId(ownerId);
         var devices = await _devices
             .AsNoTracking()
-            .Where(device => device.OwnerId == userId)
+            .Where(device => EF.Property<Guid>(device, "_ownerId") == ownerId)
             .OrderBy(device => device.CreatedAt)
             .ToListAsync(cancellationToken);
 

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using MassTransit;
 using RemoteAccess.Common.RabbitMq;
 using RemoteAccess.Contracts.Notification;
@@ -52,10 +53,12 @@ public static class ServiceCollectionExtensions
             options.Address = provider.GetRequiredService<IOptions<SignalingApiSettings>>().Value.BaseUrl);
         services.AddScoped<ISessionHistoryProvider, SignalingSessionHistoryProvider>();
 
-        // Регистрация DbContext (InMemory для упрощения)
-        services.AddDbContext<AppDbContext>(options =>
+        services.AddDbContext<AppDbContext>((provider, options) =>
         {
-            options.UseInMemoryDatabase("RemoteAccessDb");
+            var connection = provider.GetRequiredService<IConfiguration>().GetConnectionString("Database");
+            if (string.IsNullOrWhiteSpace(connection))
+                throw new InvalidOperationException(ValidationErrorMessages.DatabaseConnectionRequired);
+            options.UseNpgsql(connection);
         });
 
         // Регистрация JWT
