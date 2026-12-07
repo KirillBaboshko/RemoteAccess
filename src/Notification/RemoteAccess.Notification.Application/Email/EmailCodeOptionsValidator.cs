@@ -11,5 +11,7 @@ public sealed class EmailCodeOptionsValidator : AbstractValidator<EmailCodeOptio
         RuleFor(x => x.ResendSeconds).GreaterThan(0).LessThanOrEqualTo(x => x.LifetimeSeconds)
             .WithMessage(ValidationErrorMessages.SettingsInvalid);
         RuleFor(x => x.MaxAttempts).GreaterThan(0).WithMessage(ValidationErrorMessages.SettingsInvalid);
+        RuleFor(x => x.DeliveryTimeoutSeconds).InclusiveBetween(1, 60)
+            .WithMessage(ValidationErrorMessages.DeliveryTimeoutInvalid);
     }
 }

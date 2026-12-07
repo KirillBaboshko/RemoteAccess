@@ -52,6 +52,7 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         public const string ConfirmationTicketInvalid = "Войдите заново для подтверждения почты";
         public const string InvalidCredentials = "Неверный логин или пароль";
         public const string DatabaseConnectionRequired = "Не задана строка подключения ConnectionStrings:Database";
+        public const string DatabaseUnavailable = "База данных временно недоступна, попробуйте позже";
         public const string JwtSecretRequired = "Не задан секрет подписи JWT";
         public const string SearchPageInvalid = "Укажите допустимый номер страницы, начиная с 1";
         public const string SearchPageSizeInvalid = "Размер страницы должен быть от 1 до 100";

@@ -6,4 +6,5 @@ public sealed class EmailCodeOptions
     public int LifetimeSeconds { get; set; } = 600;
     public int ResendSeconds { get; set; } = 60;
     public int MaxAttempts { get; set; } = 5;
+    public int DeliveryTimeoutSeconds { get; set; } = 30;
 }

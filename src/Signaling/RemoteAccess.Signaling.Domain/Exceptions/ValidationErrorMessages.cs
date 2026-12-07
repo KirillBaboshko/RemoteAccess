@@ -35,6 +35,7 @@ public static class ValidationErrorMessages
     public const string SessionLeaseOptionsInvalid = "Некорректно настроены сроки аренды и период обслуживания сессий";
     public const string InfrastructureSettingsRequired = "Отсутствуют настройки инфраструктуры";
     public const string DatabaseConnectionRequired = "Не задана строка подключения ConnectionStrings:Database";
+    public const string DatabaseUnavailable = "База данных временно недоступна, попробуйте позже";
     public const string CoreTimeoutInvalid = "Таймаут обращения к Core должен быть больше нуля";
     public const string IceUrlsRequired = "Список адресов ICE-серверов не должен быть null";
     public const string StunUrlInvalid = "Некорректный адрес STUN-сервера: ожидается stun:host[:port] или stuns:host[:port]";

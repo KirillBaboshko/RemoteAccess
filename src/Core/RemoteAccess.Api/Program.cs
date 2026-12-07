@@ -1,4 +1,5 @@
 using System.Text;
+using RemoteAccess.Common.EntityFrameworkCore.Data;
 using RemoteAccess.Infrastructure.Database;
 using RemoteAccess.Common.Security;
 using RemoteAccess.Domain.Services.Email;
@@ -140,6 +141,7 @@ app.UseExceptionHandler(errorApp =>
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = error switch
         {
+            _ when error.IsDatabaseUnavailable() => StatusCodes.Status503ServiceUnavailable,
             DeviceAvailabilityUnavailableException or SessionHistoryUnavailableException => StatusCodes.Status503ServiceUnavailable,
             ConfirmationUnavailableException => StatusCodes.Status503ServiceUnavailable,
             EmailAlreadyRegisteredException => StatusCodes.Status409Conflict,
@@ -149,7 +151,12 @@ app.UseExceptionHandler(errorApp =>
             _ => StatusCodes.Status500InternalServerError
         };
 
-        await context.Response.WriteAsJsonAsync(new { error = error?.Message ?? "Неизвестная ошибка" });
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = error.IsDatabaseUnavailable()
+                ? ValidationErrorMessages.DatabaseUnavailable
+                : error?.Message ?? "Неизвестная ошибка"
+        });
     });
 });
 

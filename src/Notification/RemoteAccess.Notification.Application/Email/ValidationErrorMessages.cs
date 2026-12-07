@@ -12,4 +12,6 @@ public static class ValidationErrorMessages
     public const string SettingsInvalid = "Проверьте секрет, срок действия, интервал отправки и лимит попыток в EmailCodes";
     public const string VerificationResultInvalid = "Неизвестный результат проверки кода";
     public const string RedisScriptMissing = "Отсутствует Redis-скрипт {0}";
+    public const string DeliveryInProgress = "Письмо уже отправляется другим обработчиком";
+    public const string DeliveryTimeoutInvalid = "Таймаут отправки письма должен составлять от 1 до 60 секунд";
 }

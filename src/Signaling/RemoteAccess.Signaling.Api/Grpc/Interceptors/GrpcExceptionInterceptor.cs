@@ -1,4 +1,5 @@
 using FluentValidation;
+using RemoteAccess.Common.EntityFrameworkCore.Data;
 using Grpc.Core;
 using Grpc.Core.Interceptors;
 using RemoteAccess.Signaling.Domain.Exceptions;
@@ -17,6 +18,11 @@ public sealed class GrpcExceptionInterceptor : Interceptor
         try
         {
             return await continuation(request, context);
+        }
+        catch (Exception error) when (error.IsDatabaseUnavailable())
+        {
+            _logger.LogError(error, "База данных недоступна при вызове {Method}", context.Method);
+            throw new RpcException(new Status(StatusCode.Unavailable, ValidationErrorMessages.DatabaseUnavailable));
         }
         catch (ValidationException error)
         {

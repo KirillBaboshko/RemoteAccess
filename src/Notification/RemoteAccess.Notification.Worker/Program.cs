@@ -18,11 +18,16 @@ builder.Services.AddMassTransit(bus =>
     bus.UsingRabbitMq((context, config) =>
     {
         config.ConfigureBroker(context);
-        config.ReceiveEndpoint(EmailConfirmationQueues.Issue, endpoint => endpoint.ConfigureConsumer<IssueEmailCodeConsumer>(context));
+        config.ReceiveEndpoint(EmailConfirmationQueues.Issue, endpoint =>
+        {
+            endpoint.UseInMemoryOutbox(context);
+            endpoint.ConfigureConsumer<IssueEmailCodeConsumer>(context);
+        });
         config.ReceiveEndpoint(EmailConfirmationQueues.Verify, endpoint => endpoint.ConfigureConsumer<VerifyEmailCodeConsumer>(context));
         config.ReceiveEndpoint(EmailConfirmationQueues.Deliver, endpoint =>
         {
-            endpoint.UseMessageRetry(retry => retry.Intervals(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15)));
+            endpoint.UseMessageRetry(retry => retry.Intervals(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5),
+                TimeSpan.FromSeconds(15), TimeSpan.FromMinutes(2)));
             endpoint.ConfigureConsumer<DeliverEmailCodeConsumer>(context);
         });
     });

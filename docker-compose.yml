@@ -14,11 +14,37 @@ services:
       - RabbitMq__Host=rabbitmq
       - RabbitMq__Password=${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
       - Jwt__Secret=${JWT_SECRET:-}
-      - Signaling__BaseUrl=${SIGNALING_GRPC_URL:-http://host.docker.internal:5101}
+      - Signaling__BaseUrl=http://signaling:5101
       - Kestrel__Endpoints__Http__Url=http://+:8080
       - Kestrel__Endpoints__Grpc__Url=http://+:5080
     depends_on:
       postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  signaling:
+    build:
+      context: .
+      dockerfile: src/Signaling/RemoteAccess.Signaling.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: Host=postgres;Database=remoteaccess_signaling;Username=remoteaccess;Password=${POSTGRES_PASSWORD}
+      Jwt__Secret: ${JWT_SECRET}
+      Core__BaseUrl: http://remote-access-api:5080
+      Redis__Configuration: redis:6379
+      Kestrel__Endpoints__Http__Url: http://+:5100
+      Kestrel__Endpoints__Grpc__Url: http://+:5101
+      Ice__SharedSecret: ${TURN_SHARED_SECRET}
+      Ice__StunUrls__0: stun:${TURN_PUBLIC_HOST:-127.0.0.1}:3478
+      Ice__TurnUrls__0: turn:${TURN_PUBLIC_HOST:-127.0.0.1}:3478?transport=udp
+      Ice__TurnUrls__1: turn:${TURN_PUBLIC_HOST:-127.0.0.1}:3478?transport=tcp
+    ports:
+      - "5100:5100"
+      - "127.0.0.1:5101:5101"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
