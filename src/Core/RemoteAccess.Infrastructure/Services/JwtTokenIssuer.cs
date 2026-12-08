@@ -1,57 +1,40 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RemoteAccess.Common.Extensions;
-using RemoteAccess.Domain.Models;
+using RemoteAccess.Common.Security;
+using RemoteAccess.Domain.Models.Users;
 using RemoteAccess.Domain.Services.Token;
-using System.IdentityModel.Tokens.Jwt;
-using System.Runtime;
-using System.Security.Claims;
-using System.Security.Principal;
-using System.Text;
-using TokenContext = RemoteAccess.Domain.Services.Token.TokenContext;
 
 namespace RemoteAccess.Infrastructure.Services;
 
-public sealed class JwtTokenIssuer : ITokenIssuer
+public sealed class JwtTokenIssuer(IOptions<JwtOptions> options) : ITokenIssuer
 {
-    private readonly JwtOptions _options;
+    private readonly JwtOptions _options = options.Value;
 
-    public JwtTokenIssuer(IOptions<JwtOptions> options)
+    public Token CreateAccessToken(User user)
     {
-        _options = options.Value;
+        if (!user.IsEmailConfirmed) throw new UnauthorizedAccessException(Domain.Models.Ecxeptions.ValidationErrorMessages.EmailUnconfirmed);
+        return Issue(user, _options.Audience, _options.LifeTime, new Claim(EmailAuthentication.VerifiedClaim, "true"));
     }
 
-    public Task<Token> CreateToken(TokenContext context)
+    public Token CreateConfirmationToken(User user) =>
+        Issue(user, EmailAuthentication.ConfirmationAudience(_options.Audience), TimeSpan.FromMinutes(30),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));
+
+    private Token Issue(User user, string audience, TimeSpan lifetime, Claim purpose)
     {
-        var identity = new ClaimsIdentity(new GenericIdentity(context.Login), new[]
-        {
-            new Claim("sub", context.Login),
-            new Claim(ClaimsPrincipalExtensions.UserIdClaimType, context.UserId.ToString())
-        });
-        var token = IssueToken(identity);
-        return Task.FromResult(token);
-    }
-
-    /// <inheritdoc />
-    public Task<Token> CreateToken(Guid userId, string login)
-    {
-        return CreateToken(new TokenContext(userId, login));
-    }
-
-    /// <summary/>
-    private Token IssueToken(ClaimsIdentity identity)
-    {
-        var securityKey = _options.GetSecurityKey();
-        var signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha512Signature);
-
-        var jwtTokenHandler = new JwtSecurityTokenHandler();
-        var token = jwtTokenHandler.CreateJwtSecurityToken(
-            issuer: _options.Issuer,
-            audience: _options.Audience,
-            subject: identity,
-            signingCredentials: signingCredentials,
-            expires: DateTime.UtcNow.Add(_options.LifeTime));
-
-        return new Token(jwtTokenHandler.WriteToken(token), token.ValidTo);
+        var email = user.UserEmail.Email;
+        var identity = new ClaimsIdentity([
+            new Claim(JwtRegisteredClaimNames.Sub, email),
+            new Claim(ClaimsPrincipalExtensions.UserIdClaimType, user.Id.ToString()),
+            purpose
+        ]);
+        var handler = new JwtSecurityTokenHandler();
+        var jwt = handler.CreateJwtSecurityToken(_options.Issuer, audience, identity,
+            expires: DateTime.UtcNow.Add(lifetime),
+            signingCredentials: new SigningCredentials(_options.GetSecurityKey(), SecurityAlgorithms.HmacSha512Signature));
+        return new Token(handler.WriteToken(jwt), jwt.ValidTo);
     }
 }

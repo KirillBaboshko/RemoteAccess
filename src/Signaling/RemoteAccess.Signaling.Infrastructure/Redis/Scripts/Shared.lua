@@ -11,6 +11,7 @@ local availabilityEvents, hostDeadlines = KEYS[8], KEYS[9]
 prefixes.closed = KEYS[10]
 local sessionEventPositions = KEYS[11]
 prefixes.offline = KEYS[12]
+prefixes['device-status'] = KEYS[13]
 local function key(kind, id) return prefixes[kind] .. id end
 local function read(kind, id)
     local value = redis.call('GET', key(kind, id))
@@ -109,7 +110,7 @@ local function finish(session, raw, state, reason)
     recordAvailability({session.source.deviceId, session.target.deviceId})
     return session
 end
-local function finishDeviceSession(deviceId, reason)
+local function finishDeviceSession(deviceId, reason, statusVersion)
     local id = redis.call('GET', key('busy', deviceId))
     local session, raw
     if id then session, raw = read('session', id) end
@@ -117,6 +118,8 @@ local function finishDeviceSession(deviceId, reason)
         session, raw = lastSession(id)
     end
     if session and (session.state == 0 or isActive(session)) then
+        local version = session.source.deviceId == deviceId and session.sourceStatusVersion or session.targetStatusVersion
+        if statusVersion and (version or 0) > statusVersion then return nil end
         return finish(session, raw, 3, reason)
     end
 end

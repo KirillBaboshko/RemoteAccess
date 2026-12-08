@@ -17,9 +17,10 @@ public static class SignalingRedisKeys
     public const string ClosedConnections = "closed-connection:";
     public const string SessionEventPositions = "session-event-positions";
     public const string OfflineDevices = "offline-device:";
+    public const string DeviceStatuses = "device-status:";
     public const string Backplane = "backplane";
 
     public static IReadOnlyList<string> StateKeys { get; } =
         [Connections, Hosts, Sessions, BusyDevices, ConnectionSessions, Deadlines, SessionEvents,
-            AvailabilityEvents, HostDeadlines, ClosedConnections, SessionEventPositions, OfflineDevices];
+            AvailabilityEvents, HostDeadlines, ClosedConnections, SessionEventPositions, OfflineDevices, DeviceStatuses];
 }

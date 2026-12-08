@@ -15,7 +15,7 @@ namespace RemoteAccess.Data.DataProviders.Users.Model
         /// <summary>
         /// Email пользователя
         /// </summary>
-        public UserEmail Email { get; init; }
+        public UserEmail Email { get; init; } = default!;
 
         /// <summary>
         /// Дата регистрации

@@ -7,7 +7,6 @@ public interface IDeviceAvailabilityProvider
 {
     Task<IReadOnlyDictionary<Guid, DeviceStatus>> GetAvailability(
         IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken);
-    Task NotifyStatusChanged(Guid deviceId, CancellationToken cancellationToken);
 }
 
 public sealed class DeviceAvailabilityUnavailableException : Exception

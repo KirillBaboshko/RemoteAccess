@@ -3,15 +3,15 @@ using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Domain.Models.Ecxeptions;
 using RemoteAccess.Domain.Models.Users;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Data.DataProviders.Users.Model;
 using RemoteAccess.Domain.Repositories;
 using RemoteAccess.Domain.Services.Token;
 using AutoMapper;
 
-namespace RemoteAccess.Application.Features.Users.Commands;
+namespace RemoteAccess.Application.Features.Auth.Commands;
 
-public class LoginUserHandler : IRequestHandler<LoginUserCommand, AuthResult>
+public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
 {
     private readonly IUsersRepository _usersRepository;
     private readonly ITokenIssuer _tokenIssuer;
@@ -30,7 +30,7 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, AuthResult>
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<AuthResult> Handle(LoginUserCommand request, CancellationToken cancellationToken)
+    public async Task<LoginResult> Handle(LoginUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _usersRepository.GetByEmailAsync(request.DataInfo.Login, cancellationToken);
         var password = request.DataInfo.Password;
@@ -44,7 +44,10 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, AuthResult>
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        var token = await _tokenIssuer.CreateToken(user.Id, user.UserEmail.Email);
+        if (!user.IsEmailConfirmed)
+            return new EmailConfirmationRequired(_tokenIssuer.CreateConfirmationToken(user), false);
+
+        var token = _tokenIssuer.CreateAccessToken(user);
 
         var model = _mapper.Map<UserShortModel>(user);
 

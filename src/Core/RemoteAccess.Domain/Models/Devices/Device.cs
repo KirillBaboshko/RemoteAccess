@@ -1,4 +1,5 @@
-﻿using RemoteAccess.Common.Domain;
+﻿using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Domain;
 using RemoteAccess.Domain.Models.Users;
 
 namespace RemoteAccess.Domain.Models.Devices;
@@ -11,7 +12,8 @@ public class Device : Entity<DeviceId, Guid>
     /// <summary>
     /// Идентификатор владельца устройства
     /// </summary>
-    public UserId OwnerId { get; private set; } = default!;
+    private Guid _ownerId;
+    public UserId OwnerId => new(_ownerId);
 
     /// <summary>
     /// Название устройства
@@ -27,6 +29,7 @@ public class Device : Entity<DeviceId, Guid>
     /// Статус устройства
     /// </summary>
     public DeviceStatus Status { get; private set; }
+    public long StatusVersion { get; private set; }
 
     /// <summary>
     /// Можно ли подключиться к устройству
@@ -46,7 +49,7 @@ public class Device : Entity<DeviceId, Guid>
     public Device(UserId ownerId, string name, PlatformType platformType)
     {
         Id = new DeviceId(Guid.NewGuid());
-        OwnerId = ownerId ?? throw new ArgumentNullException(nameof(ownerId));
+        _ownerId = (ownerId ?? throw new ArgumentNullException(nameof(ownerId))).Value;
         Name = name ?? throw new ArgumentNullException(nameof(name));
         PlatformType = platformType;
         Status = DeviceStatus.Offline;
@@ -69,6 +72,7 @@ public class Device : Entity<DeviceId, Guid>
             default:
                 return;
         }
+        StatusVersion++;
         MarkAsUpdated();
     }
 
@@ -78,7 +82,7 @@ public class Device : Entity<DeviceId, Guid>
     public void UpdateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Name cannot be empty", nameof(name));
+            throw new ArgumentException(ValidationErrorMessages.DeviceNameRequired, nameof(name));
 
         Name = name;
         MarkAsUpdated();

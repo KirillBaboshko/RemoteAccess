@@ -12,7 +12,7 @@ public sealed class ToggleDeviceStatusCommandValidator : AbstractValidator<Toggl
     public ToggleDeviceStatusCommandValidator(IDevicesRepository devicesRepository)
     {
         RuleFor(x => x.Device)
-            .NotNull()
+            .NotNull().WithMessage(ValidationErrorMessages.RequestInvalid)
             .SetValidator(DeviceStatusRequestValidator.Default);
 
         RuleFor(x => x.Device.OwnerId)

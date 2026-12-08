@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Application.Features.Auth.Models;
 
-namespace RemoteAccess.Application.Features.Users.Commands
+namespace RemoteAccess.Application.Features.Auth.Commands
 {
     public class LoginUserCommandValidator : AbstractValidator<LoginUserCommand>
     {
@@ -11,7 +11,7 @@ namespace RemoteAccess.Application.Features.Users.Commands
         public LoginUserCommandValidator()
         {
             RuleFor(x => x.DataInfo)
-                .NotNull()
+                .NotNull().WithMessage(RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages.RequestInvalid)
                 .SetValidator(AuthDataInfoValidator.Default);
         }
     }

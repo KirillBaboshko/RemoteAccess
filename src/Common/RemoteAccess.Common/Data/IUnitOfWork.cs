@@ -30,3 +30,6 @@ public interface IUnitOfWork
     /// <param name="cancellationToken">Токен отмены</param>
     Task RollbackTransactionAsync(CancellationToken cancellationToken = default);
 }
+
+public sealed class UnitOfWorkConcurrencyException(Exception innerException)
+    : Exception(Errors.ValidationErrorMessages.ConcurrentUpdate, innerException);

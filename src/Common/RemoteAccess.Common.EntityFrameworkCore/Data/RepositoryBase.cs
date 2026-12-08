@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using RemoteAccess.Common.Domain;
 
-namespace RemoteAccess.Common.Data;
+namespace RemoteAccess.Common.EntityFrameworkCore.Data;
 
 /// <summary>
 /// Базовый репозиторий для работы с сущностями

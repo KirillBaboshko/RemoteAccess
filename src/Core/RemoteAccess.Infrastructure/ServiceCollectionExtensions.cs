@@ -1,4 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using MassTransit;
+using RemoteAccess.Common.RabbitMq;
+using RemoteAccess.Domain.Services.Email;
+using RemoteAccess.Domain.Services.Devices;
 using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Domain.Models.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +21,7 @@ using RemoteAccess.Infrastructure.Settings;
 using RemoteAccess.Contracts.Signaling.Devices;
 using RemoteAccess.Contracts.Signaling.Sessions;
 using RemoteAccess.Data.DataProviders.Sessions;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using Microsoft.Extensions.Options;
 
 namespace RemoteAccess.Infrastructure;
@@ -29,6 +34,18 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
+        services.AddMassTransit(bus =>
+        {
+            bus.AddEntityFrameworkOutbox<AppDbContext>(options =>
+            {
+                options.QueryDelay = TimeSpan.FromSeconds(1);
+                options.UsePostgres();
+                options.UseBusOutbox();
+            });
+            bus.UsingRabbitMq((context, config) => config.ConfigureBroker(context));
+        });
+        services.AddScoped<IEmailConfirmationClient, EmailConfirmationClient>();
+        services.AddScoped<IDeviceStatusPublisher, DeviceStatusPublisher>();
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddOptions<SignalingApiSettings>().BindConfiguration("Signaling")
             .Validate(settings => settings.BaseUrl is { IsAbsoluteUri: true, Scheme: "http" or "https" }
@@ -41,10 +58,12 @@ public static class ServiceCollectionExtensions
             options.Address = provider.GetRequiredService<IOptions<SignalingApiSettings>>().Value.BaseUrl);
         services.AddScoped<ISessionHistoryProvider, SignalingSessionHistoryProvider>();
 
-        // Регистрация DbContext (InMemory для упрощения)
-        services.AddDbContext<AppDbContext>(options =>
+        services.AddDbContext<AppDbContext>((provider, options) =>
         {
-            options.UseInMemoryDatabase("RemoteAccessDb");
+            var connection = provider.GetRequiredService<IConfiguration>().GetConnectionString("Database");
+            if (string.IsNullOrWhiteSpace(connection))
+                throw new InvalidOperationException(ValidationErrorMessages.DatabaseConnectionRequired);
+            options.UseNpgsql(connection);
         });
 
         // Регистрация JWT

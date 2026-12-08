@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
-using RemoteAccess.Application.Features.Users.Models;
+using RemoteAccess.Application.Features.Auth.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace RemoteAccess.Application.Features.Users.Commands
+namespace RemoteAccess.Application.Features.Auth.Commands
 {
     public class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
     {
@@ -13,8 +13,13 @@ namespace RemoteAccess.Application.Features.Users.Commands
         /// </summary>
         public RegisterUserCommandValidator()
         {
+            RuleFor(x => x.DataInfo.Login)
+                .Must(email => System.Net.Mail.MailAddress.TryCreate(email, out var address)
+                    && address.Address == email && !email.Any(char.IsControl))
+                .When(x => x.DataInfo is not null)
+                .WithMessage(RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages.EmailInvalid);
             RuleFor(x => x.DataInfo)
-                .NotNull()
+                .NotNull().WithMessage(RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages.RequestInvalid)
                 .SetValidator(AuthDataInfoValidator.Default);
         }
     }

@@ -19,7 +19,7 @@ public sealed class RegisterHostHandler : IRequestHandler<RegisterHostCommand, U
     public async Task<Unit> Handle(RegisterHostCommand request, CancellationToken cancellationToken)
     {
         var access = await _devices.GetAccess(request.DeviceId, request.Caller.AccessToken, cancellationToken);
-        await _state.UpdateDeviceStatusAsync(request.DeviceId, access?.IsOnline == true, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.DeviceId, access?.IsOnline == true, access?.StatusVersion ?? 0, cancellationToken);
         await _state.RegisterHostAsync(new SessionParticipant(request.Caller.UserId, request.DeviceId, request.Caller.ConnectionId), cancellationToken);
         return Unit.Value;
     }

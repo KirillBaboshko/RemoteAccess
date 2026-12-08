@@ -10,11 +10,107 @@ services:
       - "127.0.0.1:5080:5080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__Database=Host=postgres;Database=remoteaccess_core;Username=remoteaccess;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__Password=${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
       - Jwt__Secret=${JWT_SECRET:-}
-      - Signaling__BaseUrl=${SIGNALING_GRPC_URL:-http://host.docker.internal:5101}
+      - Signaling__BaseUrl=http://signaling:5101
       - Kestrel__Endpoints__Http__Url=http://+:8080
       - Kestrel__Endpoints__Grpc__Url=http://+:5080
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
+
+  signaling:
+    build:
+      context: .
+      dockerfile: src/Signaling/RemoteAccess.Signaling.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: Host=postgres;Database=remoteaccess_signaling;Username=remoteaccess;Password=${POSTGRES_PASSWORD}
+      Jwt__Secret: ${JWT_SECRET}
+      Core__BaseUrl: http://remote-access-api:5080
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      Redis__Configuration: redis:6379
+      Kestrel__Endpoints__Http__Url: http://+:5100
+      Kestrel__Endpoints__Grpc__Url: http://+:5101
+      Ice__SharedSecret: ${TURN_SHARED_SECRET}
+      Ice__StunUrls__0: stun:${TURN_PUBLIC_HOST:-127.0.0.1}:3478
+      Ice__TurnUrls__0: turn:${TURN_PUBLIC_HOST:-127.0.0.1}:3478?transport=udp
+      Ice__TurnUrls__1: turn:${TURN_PUBLIC_HOST:-127.0.0.1}:3478?transport=tcp
+    ports:
+      - "5100:5100"
+      - "127.0.0.1:5101:5101"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: remoteaccess
+      POSTGRES_DB: remoteaccess_core
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - remoteaccess-postgres:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U remoteaccess -d remoteaccess_core"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  notification:
+    build:
+      context: .
+      dockerfile: src/Notification/RemoteAccess.Notification.Worker/Dockerfile
+    environment:
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      Redis__Configuration: redis:6379
+      EmailCodes__Secret: ${EMAIL_CODE_SECRET:?Set EMAIL_CODE_SECRET in .env}
+      Smtp__Host: ${SMTP_HOST:-mailpit}
+      Smtp__Port: ${SMTP_PORT:-1025}
+      Smtp__From: ${SMTP_FROM:-remoteaccess@localhost}
+      Smtp__FromName: ${SMTP_FROM_NAME:-RemoteAccess}
+      Smtp__EnableSsl: ${SMTP_STARTTLS:-false}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: remoteaccess
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"
+    volumes:
+      - notification-rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
   coturn:
     image: coturn/coturn:4.19.2-r0-alpine
@@ -53,4 +149,6 @@ services:
       retries: 5
 
 volumes:
+  remoteaccess-postgres:
+  notification-rabbitmq:
   signaling-redis:

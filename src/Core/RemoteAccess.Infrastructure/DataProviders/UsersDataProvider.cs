@@ -1,4 +1,5 @@
 using AutoMapper;
+using RemoteAccess.Domain.Models.Ecxeptions;
 using Microsoft.EntityFrameworkCore;
 using RemoteAccess.Data.DataProviders.Users;
 using RemoteAccess.Data.DataProviders.Users.Model;
@@ -30,7 +31,7 @@ public class UsersDataProvider : IUserDataProvider
 
         if (user == null)
         {
-            throw new ArgumentNullException(nameof(user), $"User with id {id} not found");
+            throw new ArgumentNullException(nameof(user), ValidationErrorMessages.UserNotFound);
         }
 
         return _mapper.Map<UserModel>(user);

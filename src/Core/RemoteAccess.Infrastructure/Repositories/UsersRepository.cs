@@ -61,4 +61,8 @@ public class UsersRepository : IUsersRepository
     {
         _context.Users.Update(user);
     }
+
+    public Task<bool> IsEmailConfirmedAsync(Guid userId, string email, CancellationToken cancellationToken) =>
+        _context.Users.AnyAsync(user => user.Id == userId && user.Email == email && user.IsEmailConfirmed,
+            cancellationToken);
 }

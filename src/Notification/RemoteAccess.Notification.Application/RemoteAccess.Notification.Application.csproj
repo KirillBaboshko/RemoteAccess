@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Common/RemoteAccess.Common.Application/RemoteAccess.Common.Application.csproj" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <ProjectReference Include="../../Contracts/RemoteAccess.Contracts.Notification/RemoteAccess.Contracts.Notification.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Email/EmailCodeOptionsValidator.cs">
+      <DependentUpon>EmailCodeOptions.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Email/Commands/DeliverEmailCodeCommand.cs">
+      <DependentUpon>DeliverEmailCodeHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Email/Commands/DeliverEmailCodeCommandValidator.cs">
+      <DependentUpon>DeliverEmailCodeCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Email/Commands/IssueEmailCodeCommand.cs">
+      <DependentUpon>IssueEmailCodeHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Email/Commands/IssueEmailCodeCommandValidator.cs">
+      <DependentUpon>IssueEmailCodeCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Email/Commands/VerifyEmailCodeCommand.cs">
+      <DependentUpon>VerifyEmailCodeHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Email/Commands/VerifyEmailCodeCommandValidator.cs">
+      <DependentUpon>VerifyEmailCodeCommand.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+</Project>

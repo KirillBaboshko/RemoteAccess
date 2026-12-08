@@ -16,4 +16,12 @@
     <Folder Include="DataProviders\Devices\Model\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="DataProviders/Users/Model/UsersMappingProfile.cs">
+      <DependentUpon>UserModel.cs</DependentUpon>
+    </Compile>
+    <Compile Update="DataProviders/Devices/Model/DevicesMappingProfile.cs">
+      <DependentUpon>DeviceModel.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
 </Project>

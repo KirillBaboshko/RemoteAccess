@@ -1,4 +1,9 @@
 using System.Text;
+using RemoteAccess.Common.Data;
+using RemoteAccess.Common.EntityFrameworkCore.Data;
+using RemoteAccess.Infrastructure.Database;
+using RemoteAccess.Common.Security;
+using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Common.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -12,7 +17,7 @@ using RemoteAccess.Api.Grpc.Interceptors;
 using RemoteAccess.Contracts.Core.Devices;
 using RemoteAccess.Data.DataProviders.Devices;
 using RemoteAccess.Data.DataProviders.Sessions;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,6 +78,12 @@ builder.Services
 
         options.Events = new JwtBearerEvents
         {
+            OnTokenValidated = context =>
+            {
+                if (context.Principal?.FindFirst(EmailAuthentication.VerifiedClaim)?.Value != "true")
+                    context.Fail(ValidationErrorMessages.EmailUnconfirmed);
+                return Task.CompletedTask;
+            },
             OnMessageReceived = context =>
             {
                 var accessToken = context.Request.Query["access_token"];
@@ -85,6 +96,29 @@ builder.Services
                 return Task.CompletedTask;
             }
         };
+    })
+    .AddJwtBearer(EmailAuthentication.ConfirmationScheme, options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true, ValidateAudience = true, ValidateLifetime = true, ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = EmailAuthentication.ConfirmationAudience(builder.Configuration["Jwt:Audience"]!),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("{" + jwtSecret + "}")),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                if (!context.Principal.TryGetNonEmptyUserId(out _) ||
+                    string.IsNullOrEmpty(context.Principal?.FindFirst("sub")?.Value) ||
+                    !Guid.TryParse(context.Principal.FindFirst("jti")?.Value, out _))
+                    context.Fail(ValidationErrorMessages.ConfirmationTicketInvalid);
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -92,6 +126,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 
 var app = builder.Build();
+await app.Services.MigrateDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {
@@ -107,13 +142,22 @@ app.UseExceptionHandler(errorApp =>
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = error switch
         {
+            _ when error.IsDatabaseUnavailable() => StatusCodes.Status503ServiceUnavailable,
             DeviceAvailabilityUnavailableException or SessionHistoryUnavailableException => StatusCodes.Status503ServiceUnavailable,
+            ConfirmationUnavailableException => StatusCodes.Status503ServiceUnavailable,
+            EmailAlreadyRegisteredException or UnitOfWorkConcurrencyException => StatusCodes.Status409Conflict,
+            ConfirmationRateLimitedException => StatusCodes.Status429TooManyRequests,
             UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
             InvalidOperationException or ValidationException => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
         };
 
-        await context.Response.WriteAsJsonAsync(new { error = error?.Message ?? "Неизвестная ошибка" });
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = error.IsDatabaseUnavailable()
+                ? ValidationErrorMessages.DatabaseUnavailable
+                : error?.Message ?? "Неизвестная ошибка"
+        });
     });
 });
 

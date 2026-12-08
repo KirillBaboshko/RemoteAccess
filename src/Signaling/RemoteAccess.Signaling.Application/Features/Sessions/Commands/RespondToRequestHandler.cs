@@ -28,7 +28,7 @@ public sealed class RespondToRequestHandler : IRequestHandler<RespondToRequestCo
             foreach (var deviceId in new[] { current.Source.DeviceId, current.Target.DeviceId })
             {
                 var access = await _devices.GetAccess(deviceId, request.Caller.AccessToken, cancellationToken);
-                await _state.UpdateDeviceStatusAsync(deviceId, access?.IsOnline == true, cancellationToken);
+                await _state.UpdateDeviceStatusAsync(deviceId, access?.IsOnline == true, access?.StatusVersion ?? 0, cancellationToken);
             }
         }
         var session = await _state.RespondAsync(request.SessionId, request.Caller.ConnectionId, request.Accepted, cancellationToken);

@@ -15,7 +15,7 @@ public sealed class InfrastructureSettingsValidator : AbstractValidator<Infrastr
             .SetValidator(new SessionOptionsValidator());
         RuleFor(x => x.CoreSettings).NotNull().WithMessage(ValidationErrorMessages.InfrastructureSettingsRequired)
             .SetValidator(new CoreApiSettingsValidator());
-        RuleFor(x => x.DatabaseName).NotEmpty().WithMessage(ValidationErrorMessages.DatabaseNameRequired);
+        RuleFor(x => x.ConnectionString).NotEmpty().WithMessage(ValidationErrorMessages.DatabaseConnectionRequired);
         RuleFor(x => x.IceSettings).NotNull().WithMessage(ValidationErrorMessages.InfrastructureSettingsRequired)
             .SetValidator(new IceSettingsValidator());
     }

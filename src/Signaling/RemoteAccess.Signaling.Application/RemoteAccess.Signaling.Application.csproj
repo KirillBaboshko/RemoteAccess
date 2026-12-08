@@ -125,5 +125,11 @@
     <Compile Update="Features\Devices\Commands\NotifyDeviceStatusChangedCommandValidator.cs">
       <DependentUpon>NotifyDeviceStatusChangedCommand.cs</DependentUpon>
     </Compile>
+    <Compile Update="Features\Devices\Commands\ApplyDeviceStatusChangedCommand.cs">
+      <DependentUpon>ApplyDeviceStatusChangedHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features\Devices\Commands\ApplyDeviceStatusChangedCommandValidator.cs">
+      <DependentUpon>ApplyDeviceStatusChangedCommand.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

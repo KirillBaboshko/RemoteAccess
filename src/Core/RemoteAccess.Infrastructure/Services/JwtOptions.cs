@@ -1,4 +1,5 @@
 using Microsoft.IdentityModel.Tokens;
+using RemoteAccess.Domain.Models.Ecxeptions;
 using System.Text;
 
 namespace RemoteAccess.Infrastructure.Services;
@@ -44,7 +45,7 @@ public sealed class JwtOptions
             return SecurityKey;
 
         if (string.IsNullOrEmpty(Secret))
-            throw new InvalidOperationException("Secret is not configured");
+            throw new InvalidOperationException(ValidationErrorMessages.JwtSecretRequired);
 
         return new SymmetricSecurityKey(Encoding.UTF8.GetBytes("{" + Secret + "}"));
     }
