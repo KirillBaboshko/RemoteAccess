@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MassTransit;
 using RemoteAccess.Domain.Models.Devices;
 using RemoteAccess.Domain.Models.Users;
 
@@ -19,6 +20,9 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
 
         modelBuilder.Entity<User>(entity =>
         {
@@ -50,6 +54,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Name).IsRequired().HasMaxLength(256);
             entity.Property(e => e.PlatformType).IsRequired();
             entity.Property(e => e.Status).IsRequired();
+            entity.Property(e => e.StatusVersion).IsConcurrencyToken();
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired(false);
 

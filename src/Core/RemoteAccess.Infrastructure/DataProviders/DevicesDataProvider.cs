@@ -57,7 +57,7 @@ public class DevicesDataProvider : IDeviceDataProvider
         var id = new DeviceId(deviceId);
         var device = await _devices.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
         return device is null ? null : new DeviceAccessModel(device.OwnerId.Value == userId, device.Name,
-            device.Status == DeviceStatus.Online);
+            device.Status == DeviceStatus.Online, device.StatusVersion);
     }
 
     private async Task<List<DeviceModel>> AddAvailability(List<DeviceModel> devices, CancellationToken cancellationToken)
@@ -68,6 +68,7 @@ public class DevicesDataProvider : IDeviceDataProvider
         {
             device.Status = (device.Status, availability[device.Id]) switch
             {
+                (DeviceStatus.Offline, _) => DeviceStatus.Offline,
                 (_, DeviceStatus.Busy) => DeviceStatus.Busy,
                 (DeviceStatus.Online, DeviceStatus.Online) => DeviceStatus.Online,
                 _ => DeviceStatus.Offline

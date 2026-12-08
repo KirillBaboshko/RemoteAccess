@@ -3,7 +3,7 @@ using RemoteAccess.Common.Data;
 using RemoteAccess.Domain.Models.Devices;
 using RemoteAccess.Domain.Models.Ecxeptions;
 using RemoteAccess.Domain.Repositories;
-using RemoteAccess.Data.DataProviders.Devices;
+using RemoteAccess.Domain.Services.Devices;
 
 namespace RemoteAccess.Application.Features.Devices.Commands;
 
@@ -11,23 +11,25 @@ public sealed class ToggleDeviceStatusHandler : IRequestHandler<ToggleDeviceStat
 {
     private readonly IDevicesRepository _devicesRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IDeviceAvailabilityProvider _availability;
+    private readonly IDeviceStatusPublisher _publisher;
 
     public ToggleDeviceStatusHandler(IDevicesRepository devicesRepository, IUnitOfWork unitOfWork,
-        IDeviceAvailabilityProvider availability)
+        IDeviceStatusPublisher publisher)
     {
         _devicesRepository = devicesRepository;
         _unitOfWork = unitOfWork;
-        _availability = availability;
+        _publisher = publisher;
     }
 
     public async Task<DeviceStatus> Handle(ToggleDeviceStatusCommand request, CancellationToken cancellationToken)
     {
         var device = await _devicesRepository.GetDeviceById(new DeviceId(request.Device.DeviceId), cancellationToken)
             ?? throw new InvalidOperationException(ValidationErrorMessages.DeviceRemovedDuringStatusUpdate);
+        var previousVersion = device.StatusVersion;
         device.ToggleStatus();
+        if (device.StatusVersion != previousVersion)
+            await _publisher.PublishStatusChanged(device, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        await _availability.NotifyStatusChanged(device.Id.Value, CancellationToken.None);
         return device.Status;
     }
 }

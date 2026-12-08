@@ -21,6 +21,10 @@ using RemoteAccess.Signaling.Infrastructure.Repositories;
 using RemoteAccess.Signaling.Infrastructure.Services;
 using RemoteAccess.Signaling.Infrastructure.Settings;
 using StackExchange.Redis;
+using MassTransit;
+using RemoteAccess.Common.RabbitMq;
+using RemoteAccess.Signaling.Domain.Exceptions;
+using RemoteAccess.Signaling.Infrastructure.Consumers;
 
 namespace RemoteAccess.Signaling.Infrastructure;
 
@@ -39,6 +43,7 @@ public static class ServiceCollectionExtensions
             .AddAndConfigureDatabase(settings.ConnectionString)
             .AddAndConfigureGrpcClients(settings.CoreSettings)
             .AddAndConfigureIce(settings.IceSettings)
+            .AddAndConfigureMessaging()
             .AddRepositories()
             .AddServices(settings.SessionSettings);
     }
@@ -72,6 +77,30 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISessionHistoryRepository, SessionHistoryRepository>();
         services.AddScoped<ISessionHistoryDataProvider, SessionHistoryDataProvider>();
         services.AddSingleton<ISignalingState, RedisSignalingState>();
+        return services;
+    }
+
+    private static IServiceCollection AddAndConfigureMessaging(this IServiceCollection services)
+    {
+        services.AddMassTransit(bus =>
+        {
+            bus.AddConsumer<DeviceStatusChangedConsumer>();
+            bus.UsingRabbitMq((context, config) =>
+            {
+                config.ConfigureBroker(context);
+                config.ReceiveEndpoint(DeviceStatusQueues.Changed, endpoint =>
+                {
+                    endpoint.UseMessageRetry(retry =>
+                    {
+                        retry.Handle<SignalingException>();
+                        // Недоступность Redis не должна приводить к потере события в очереди ошибок.
+                        retry.Exponential(int.MaxValue, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30),
+                            TimeSpan.FromSeconds(5));
+                    });
+                    endpoint.ConfigureConsumer<DeviceStatusChangedConsumer>(context);
+                });
+            });
+        });
         return services;
     }
 

@@ -20,5 +20,5 @@ public interface ISignalingState
     Task<IReadOnlyList<RemoteSession>> ExpireSessionsAsync(CancellationToken cancellationToken);
     Task RenewLeasesAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<DeviceAvailability>> GetDeviceAvailabilityAsync(Guid[] deviceIds, CancellationToken cancellationToken);
-    Task UpdateDeviceStatusAsync(Guid deviceId, bool isOnline, CancellationToken cancellationToken);
+    Task UpdateDeviceStatusAsync(Guid deviceId, bool isOnline, long statusVersion, CancellationToken cancellationToken);
 }

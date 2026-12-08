@@ -34,7 +34,8 @@ public sealed class DeviceAccessGrpcService : DeviceAccess.DeviceAccessBase
         {
             IsOwner = access.IsOwner,
             Name = access.Name,
-            IsOnline = access.IsOnline
+            IsOnline = access.IsOnline,
+            StatusVersion = access.StatusVersion
         };
     }
 }

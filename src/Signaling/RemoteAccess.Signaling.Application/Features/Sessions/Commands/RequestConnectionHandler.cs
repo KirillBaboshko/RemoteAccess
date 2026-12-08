@@ -37,8 +37,8 @@ public sealed class RequestConnectionHandler : IRequestHandler<RequestConnection
         if (targetAccess is null) throw new SignalingException(ValidationErrorMessages.DeviceNotFound);
         if (!targetAccess.IsOnline) throw new SignalingException(ValidationErrorMessages.DeviceOffline);
 
-        await _state.UpdateDeviceStatusAsync(request.Request.SourceDeviceId, sourceAccess.IsOnline, cancellationToken);
-        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.Request.SourceDeviceId, sourceAccess.IsOnline, sourceAccess.StatusVersion, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, targetAccess.StatusVersion, cancellationToken);
         var source = new SessionParticipant(request.Caller.UserId, request.Request.SourceDeviceId, request.Caller.ConnectionId);
         var session = await _state.CreateSessionAsync(source, request.Request.TargetDeviceId, _options.PendingTimeout, cancellationToken);
         return _mapper.Map<SessionModel>(session);

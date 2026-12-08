@@ -1,4 +1,5 @@
 using System.Text;
+using RemoteAccess.Common.Data;
 using RemoteAccess.Common.EntityFrameworkCore.Data;
 using RemoteAccess.Infrastructure.Database;
 using RemoteAccess.Common.Security;
@@ -144,7 +145,7 @@ app.UseExceptionHandler(errorApp =>
             _ when error.IsDatabaseUnavailable() => StatusCodes.Status503ServiceUnavailable,
             DeviceAvailabilityUnavailableException or SessionHistoryUnavailableException => StatusCodes.Status503ServiceUnavailable,
             ConfirmationUnavailableException => StatusCodes.Status503ServiceUnavailable,
-            EmailAlreadyRegisteredException => StatusCodes.Status409Conflict,
+            EmailAlreadyRegisteredException or UnitOfWorkConcurrencyException => StatusCodes.Status409Conflict,
             ConfirmationRateLimitedException => StatusCodes.Status429TooManyRequests,
             UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
             InvalidOperationException or ValidationException => StatusCodes.Status400BadRequest,

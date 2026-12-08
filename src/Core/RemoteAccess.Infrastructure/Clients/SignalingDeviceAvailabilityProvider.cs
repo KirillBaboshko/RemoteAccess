@@ -1,6 +1,5 @@
 using Grpc.Core;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using RemoteAccess.Contracts.Signaling.Devices;
 using RemoteAccess.Data.DataProviders.Devices;
@@ -14,16 +13,13 @@ public sealed class SignalingDeviceAvailabilityProvider : IDeviceAvailabilityPro
     private readonly DeviceAvailability.DeviceAvailabilityClient _client;
     private readonly SignalingApiSettings _settings;
     private readonly IHttpContextAccessor _http;
-    private readonly ILogger<SignalingDeviceAvailabilityProvider> _logger;
 
     public SignalingDeviceAvailabilityProvider(DeviceAvailability.DeviceAvailabilityClient client,
-        IOptions<SignalingApiSettings> settings, IHttpContextAccessor http,
-        ILogger<SignalingDeviceAvailabilityProvider> logger)
+        IOptions<SignalingApiSettings> settings, IHttpContextAccessor http)
     {
         _client = client;
         _settings = settings.Value;
         _http = http;
-        _logger = logger;
     }
 
     public async Task<IReadOnlyDictionary<Guid, DeviceStatus>> GetAvailability(
@@ -65,19 +61,6 @@ public sealed class SignalingDeviceAvailabilityProvider : IDeviceAvailabilityPro
         catch (RpcException error)
         {
             throw new DeviceAvailabilityUnavailableException(error);
-        }
-    }
-
-    public async Task NotifyStatusChanged(Guid deviceId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _client.NotifyStatusChangedAsync(new DeviceStatusChangedRequest { DeviceId = deviceId.ToString() },
-                GetHeaders(), DateTime.UtcNow.Add(_settings.Timeout), cancellationToken);
-        }
-        catch (Exception error) when (error is RpcException or DeviceAvailabilityUnavailableException)
-        {
-            _logger.LogWarning(error, $"Не удалось сообщить об изменении статуса устройства {deviceId}");
         }
     }
 

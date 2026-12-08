@@ -31,6 +31,8 @@ services:
       ConnectionStrings__Database: Host=postgres;Database=remoteaccess_signaling;Username=remoteaccess;Password=${POSTGRES_PASSWORD}
       Jwt__Secret: ${JWT_SECRET}
       Core__BaseUrl: http://remote-access-api:5080
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
       Redis__Configuration: redis:6379
       Kestrel__Endpoints__Http__Url: http://+:5100
       Kestrel__Endpoints__Grpc__Url: http://+:5101

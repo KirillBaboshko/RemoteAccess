@@ -116,9 +116,9 @@ public sealed class RedisSignalingState : ISignalingState
         return result.Availability!;
     }
 
-    public async Task UpdateDeviceStatusAsync(Guid deviceId, bool isOnline, CancellationToken cancellationToken)
+    public async Task UpdateDeviceStatusAsync(Guid deviceId, bool isOnline, long statusVersion, CancellationToken cancellationToken)
     {
-        await ExecuteAsync(SignalingRedisScripts.UpdateDeviceStatus, new { deviceId, isOnline }, cancellationToken);
+        await ExecuteAsync(SignalingRedisScripts.UpdateDeviceStatus, new { deviceId, isOnline, statusVersion }, cancellationToken);
     }
 
     private async Task<RedisStateResult> ExecuteAsync(string script, object input, CancellationToken cancellationToken)

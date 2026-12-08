@@ -4,12 +4,17 @@ using RemoteAccess.Domain.Services.Email;
 
 namespace RemoteAccess.Infrastructure.Clients;
 
-public sealed class EmailConfirmationClient(IRequestClient<IssueEmailCode> issue, IRequestClient<VerifyEmailCode> verify)
+public sealed class EmailConfirmationClient(IBus bus)
     : IEmailConfirmationClient
 {
+    private readonly IRequestClient<IssueEmailCode> _issue = bus.CreateRequestClient<IssueEmailCode>(
+        new Uri("queue:" + EmailConfirmationQueues.Issue));
+    private readonly IRequestClient<VerifyEmailCode> _verify = bus.CreateRequestClient<VerifyEmailCode>(
+        new Uri("queue:" + EmailConfirmationQueues.Verify));
+
     public async Task<bool> QueueAsync(Guid userId, string email, CancellationToken cancellationToken)
     {
-        var status = await Request(issue, new IssueEmailCode(Guid.NewGuid(), userId, email), cancellationToken);
+        var status = await Request(_issue, new IssueEmailCode(Guid.NewGuid(), userId, email), cancellationToken);
         return status switch
         {
             EmailCodeStatus.Queued => true,
@@ -20,7 +25,7 @@ public sealed class EmailConfirmationClient(IRequestClient<IssueEmailCode> issue
 
     public async Task<bool> VerifyAsync(Guid userId, string email, Guid ticketId, string code, CancellationToken cancellationToken)
     {
-        var status = await Request(verify, new VerifyEmailCode(Guid.NewGuid(), ticketId, userId, email, code), cancellationToken);
+        var status = await Request(_verify, new VerifyEmailCode(Guid.NewGuid(), ticketId, userId, email, code), cancellationToken);
         return status switch
         {
             EmailCodeStatus.Verified => true,

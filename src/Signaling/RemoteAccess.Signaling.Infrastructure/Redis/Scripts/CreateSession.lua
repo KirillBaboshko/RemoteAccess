@@ -20,6 +20,8 @@ if redis.call('EXISTS', key('busy', source.deviceId), key('busy', target.deviceI
     return failure('DeviceBusy')
 end
 local session = {
+    sourceStatusVersion = (read('device-status', source.deviceId) or {}).version or 0,
+    targetStatusVersion = (read('device-status', input.targetDeviceId) or {}).version or 0,
     id = input.id, source = source, target = target, createdAt = now,
     expiresAt = now + input.pendingTimeout, state = 0, version = 1,
     acceptedAt = cjson.null, endedAt = cjson.null, endReason = cjson.null,

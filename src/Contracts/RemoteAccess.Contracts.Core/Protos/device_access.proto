@@ -17,4 +17,5 @@ message GetDeviceAccessResponse {
   string name = 2;
   bool is_online = 3;
   reserved 4;
+  int64 status_version = 5;
 }

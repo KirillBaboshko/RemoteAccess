@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using MassTransit;
 using RemoteAccess.Common.RabbitMq;
-using RemoteAccess.Contracts.Notification;
 using RemoteAccess.Domain.Services.Email;
+using RemoteAccess.Domain.Services.Devices;
 using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Domain.Models.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,11 +36,16 @@ public static class ServiceCollectionExtensions
         services.AddHttpContextAccessor();
         services.AddMassTransit(bus =>
         {
-            bus.AddRequestClient<IssueEmailCode>(new Uri("queue:" + EmailConfirmationQueues.Issue));
-            bus.AddRequestClient<VerifyEmailCode>(new Uri("queue:" + EmailConfirmationQueues.Verify));
+            bus.AddEntityFrameworkOutbox<AppDbContext>(options =>
+            {
+                options.QueryDelay = TimeSpan.FromSeconds(1);
+                options.UsePostgres();
+                options.UseBusOutbox();
+            });
             bus.UsingRabbitMq((context, config) => config.ConfigureBroker(context));
         });
         services.AddScoped<IEmailConfirmationClient, EmailConfirmationClient>();
+        services.AddScoped<IDeviceStatusPublisher, DeviceStatusPublisher>();
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddOptions<SignalingApiSettings>().BindConfiguration("Signaling")
             .Validate(settings => settings.BaseUrl is { IsAbsoluteUri: true, Scheme: "http" or "https" }

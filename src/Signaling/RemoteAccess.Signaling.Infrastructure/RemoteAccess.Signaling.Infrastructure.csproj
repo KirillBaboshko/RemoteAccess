@@ -33,6 +33,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Common/RemoteAccess.Common.EntityFrameworkCore/RemoteAccess.Common.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../Common/RemoteAccess.Common.RabbitMq/RemoteAccess.Common.RabbitMq.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Database/Migrations/20261202135215_InitialPostgres.Designer.cs">

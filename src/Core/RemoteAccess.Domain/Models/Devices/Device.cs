@@ -29,6 +29,7 @@ public class Device : Entity<DeviceId, Guid>
     /// Статус устройства
     /// </summary>
     public DeviceStatus Status { get; private set; }
+    public long StatusVersion { get; private set; }
 
     /// <summary>
     /// Можно ли подключиться к устройству
@@ -71,6 +72,7 @@ public class Device : Entity<DeviceId, Guid>
             default:
                 return;
         }
+        StatusVersion++;
         MarkAsUpdated();
     }
 
