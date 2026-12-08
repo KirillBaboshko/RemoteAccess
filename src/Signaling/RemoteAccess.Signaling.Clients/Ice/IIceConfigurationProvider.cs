@@ -4,5 +4,5 @@ namespace RemoteAccess.Signaling.Clients.Ice;
 
 public interface IIceConfigurationProvider
 {
-    IceConfigurationModel GetConfiguration(Guid userId);
+    Task<IceConfigurationModel> GetConfigurationAsync(Guid userId, CancellationToken cancellationToken);
 }

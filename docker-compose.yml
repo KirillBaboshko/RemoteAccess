@@ -36,10 +36,8 @@ services:
       Redis__Configuration: redis:6379
       Kestrel__Endpoints__Http__Url: http://+:5100
       Kestrel__Endpoints__Grpc__Url: http://+:5101
-      Ice__SharedSecret: ${TURN_SHARED_SECRET}
-      Ice__StunUrls__0: stun:${TURN_PUBLIC_HOST:-127.0.0.1}:3478
-      Ice__TurnUrls__0: turn:${TURN_PUBLIC_HOST:-127.0.0.1}:3478?transport=udp
-      Ice__TurnUrls__1: turn:${TURN_PUBLIC_HOST:-127.0.0.1}:3478?transport=tcp
+      Ice__KeyId: ${CLOUDFLARE_TURN_KEY_ID:?Set CLOUDFLARE_TURN_KEY_ID in .env}
+      Ice__ApiToken: ${CLOUDFLARE_TURN_API_TOKEN:?Set the Cloudflare TURN key secret in CLOUDFLARE_TURN_API_TOKEN in .env}
     ports:
       - "5100:5100"
       - "127.0.0.1:5101:5101"
@@ -111,29 +109,6 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
-
-  coturn:
-    image: coturn/coturn:4.19.2-r0-alpine
-    entrypoint: ["turnserver"]
-    command:
-      - -c
-      - /etc/coturn/turnserver.conf
-      - --static-auth-secret=${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET in .env}
-      - --realm=${TURN_REALM:-remoteaccess.local}
-      - --external-ip=${TURN_EXTERNAL_IP:?Set a reachable relay IPv4 in .env}
-    ports:
-      - "3478:3478/udp"
-      - "3478:3478/tcp"
-      - "49160-49200:49160-49200/udp"
-    volumes:
-      - ./docker/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
-    healthcheck:
-      test: ["CMD", "turnutils_stunclient", "-p", "3478", "127.0.0.1"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 5s
-    restart: unless-stopped
 
   redis:
     image: redis:7.4-alpine

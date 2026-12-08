@@ -12,7 +12,6 @@ public sealed class GetIceConfigurationHandler : IRequestHandler<GetIceConfigura
 
     public Task<IceConfigurationModel> Handle(GetIceConfigurationQuery request, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(_provider.GetConfiguration(request.Caller.UserId));
+        return _provider.GetConfigurationAsync(request.Caller.UserId, cancellationToken);
     }
 }

@@ -25,6 +25,8 @@ using MassTransit;
 using RemoteAccess.Common.RabbitMq;
 using RemoteAccess.Signaling.Domain.Exceptions;
 using RemoteAccess.Signaling.Infrastructure.Consumers;
+using FluentValidation;
+using RemoteAccess.Signaling.Clients.Ice.Models;
 
 namespace RemoteAccess.Signaling.Infrastructure;
 
@@ -127,7 +129,16 @@ public static class ServiceCollectionExtensions
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IOptions<IceSettings>>(Options.Create(settings));
-        services.AddSingleton<IIceConfigurationProvider, CoturnIceConfigurationProvider>();
+        services.AddSingleton<IValidator<IceConfigurationModel>, CloudflareIceConfigurationValidator>();
+        services.AddHttpClient(nameof(CloudflareIceConfigurationProvider), client =>
+        {
+            client.BaseAddress = new Uri("https://rtc.live.cloudflare.com/v1/turn/keys/");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("RemoteAccess-Signaling/1.0");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+            client.Timeout = settings.Timeout;
+            client.MaxResponseContentBufferSize = 64 * 1024;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddSingleton<IIceConfigurationProvider, CloudflareIceConfigurationProvider>();
         return services;
     }
 }
