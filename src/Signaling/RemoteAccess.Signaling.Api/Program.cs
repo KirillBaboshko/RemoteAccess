@@ -1,4 +1,7 @@
 using System.Text;
+using RemoteAccess.Common.AspNetCore;
+using RemoteAccess.Common.AspNetCore.Grpc;
+using RemoteAccess.Common.AspNetCore.SignalR;
 using RemoteAccess.Signaling.Infrastructure.Database;
 using RemoteAccess.Common.Extensions;
 using System.Text.Json.Serialization;
@@ -17,9 +20,9 @@ using RemoteAccess.Signaling.Application.Features.WebRtc.Models;
 using FluentValidation;
 using RemoteAccess.Contracts.Signaling.Devices;
 using RemoteAccess.Signaling.Api.Grpc.Devices;
-using RemoteAccess.Signaling.Api.Grpc.Interceptors;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddErrorHandling();
 builder.Services.AddGrpc(options => options.Interceptors.Add<GrpcExceptionInterceptor>());
 builder.Services.AddScoped<IValidator<GetDeviceAvailabilityRequest>, GetDeviceAvailabilityRequestValidator>();
 builder.Services.AddScoped<IValidator<DeviceStatusChangedRequest>, DeviceStatusChangedRequestValidator>();
@@ -38,6 +41,7 @@ if (string.IsNullOrWhiteSpace(secret))
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
+    options.IncludeErrorDetails = false;
     options.MapInboundClaims = false;
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -54,7 +58,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
     {
         OnTokenValidated = context =>
         {
-            if (context.Principal?.FindFirst(RemoteAccess.Common.Security.EmailAuthentication.VerifiedClaim)?.Value != "true")
+            if (!context.Principal.TryGetNonEmptyUserId(out _) ||
+                context.Principal?.FindFirst(RemoteAccess.Common.Security.EmailAuthentication.VerifiedClaim)?.Value != "true")
                 context.Fail(ValidationErrorMessages.TokenRejected);
             return Task.CompletedTask;
         },
@@ -86,6 +91,8 @@ builder.Services.AddAndConfigureInfrastructure(new InfrastructureSettings
 
 var app = builder.Build();
 await app.Services.MigrateDatabaseAsync();
+app.UseExceptionHandler();
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/hubs"), hubs => hubs.UseErrorStatusPages());
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

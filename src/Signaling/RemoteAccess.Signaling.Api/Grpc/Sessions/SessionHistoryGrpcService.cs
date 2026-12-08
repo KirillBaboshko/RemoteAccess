@@ -8,6 +8,8 @@ using RemoteAccess.Signaling.Application.Features.Sessions.Queries;
 using RemoteAccess.Signaling.Data.DataProviders.Sessions.Model;
 using RemoteAccess.Signaling.Domain.Exceptions;
 using RemoteAccess.Signaling.Domain.Models.Sessions;
+using ApplicationErrorException = RemoteAccess.Common.Errors.ApplicationErrorException;
+using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
 using HistoryService = RemoteAccess.Contracts.Signaling.Sessions.SessionHistory;
 
 namespace RemoteAccess.Signaling.Api.Grpc.Sessions;
@@ -30,7 +32,7 @@ public sealed class SessionHistoryGrpcService : HistoryService.SessionHistoryBas
                 HistoryState.Ended => SessionState.Ended,
                 HistoryState.Rejected => SessionState.Rejected,
                 HistoryState.Expired => SessionState.Expired,
-                _ => throw new RpcException(new Status(StatusCode.InvalidArgument, ValidationErrorMessages.HistoryStateInvalid))
+                _ => throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.HistoryStateInvalid)
             },
             From = ReadTimestamp(request.From),
             To = ReadTimestamp(request.To),
@@ -49,16 +51,16 @@ public sealed class SessionHistoryGrpcService : HistoryService.SessionHistoryBas
         var id = ParseId(request.SessionId, ValidationErrorMessages.SessionRequired);
         var session = await _sender.Send(new SessionHistoryByIdQuery(userId, id), context.CancellationToken);
         if (session is null)
-            throw new RpcException(new Status(StatusCode.NotFound, ValidationErrorMessages.HistoryNotFound));
+            throw new ApplicationErrorException(ErrorKind.NotFound, ValidationErrorMessages.HistoryNotFound, "session_history_not_found");
         return ToItem(session);
     }
 
     private static Guid GetCallerId(ServerCallContext context) =>
         context.GetHttpContext().User.TryGetNonEmptyUserId(out var userId)
-            ? userId : throw new UnauthorizedAccessException(ValidationErrorMessages.UserRequired);
+            ? userId : throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.UserRequired);
 
     private static Guid ParseId(string value, string error) => Guid.TryParse(value, out var id)
-        ? id : throw new RpcException(new Status(StatusCode.InvalidArgument, error));
+        ? id : throw new ApplicationErrorException(ErrorKind.Validation, error);
 
     private static DateTimeOffset? ReadTimestamp(Timestamp? value)
     {
@@ -68,7 +70,7 @@ public sealed class SessionHistoryGrpcService : HistoryService.SessionHistoryBas
         }
         catch (InvalidOperationException)
         {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, ValidationErrorMessages.RequestInvalid));
+            throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.RequestInvalid);
         }
     }
 

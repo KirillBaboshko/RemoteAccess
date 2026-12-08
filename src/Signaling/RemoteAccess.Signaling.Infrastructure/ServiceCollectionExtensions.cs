@@ -92,7 +92,7 @@ public static class ServiceCollectionExtensions
                 {
                     endpoint.UseMessageRetry(retry =>
                     {
-                        retry.Handle<SignalingException>();
+                        retry.Handle<SignalingException>(error => error.Kind == Common.Errors.ErrorKind.Unavailable);
                         // Недоступность Redis не должна приводить к потере события в очереди ошибок.
                         retry.Exponential(int.MaxValue, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30),
                             TimeSpan.FromSeconds(5));

@@ -3,10 +3,12 @@ using Grpc.Core;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using RemoteAccess.Common.Data;
+using System.Text.Json;
+using RemoteAccess.Common.Errors;
 using RemoteAccess.Contracts.Signaling.Sessions;
 using RemoteAccess.Data.DataProviders.Sessions;
 using RemoteAccess.Data.DataProviders.Sessions.Model;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using RemoteAccess.Infrastructure.Settings;
 
 namespace RemoteAccess.Infrastructure.Clients;
@@ -42,7 +44,7 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
                 SessionHistoryState.Rejected => HistoryState.Rejected,
                 SessionHistoryState.Ended => HistoryState.Ended,
                 SessionHistoryState.Expired => HistoryState.Expired,
-                _ => throw new InvalidOperationException(ValidationErrorMessages.HistoryStateInvalid)
+                _ => throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.HistoryStateInvalid)
             };
         }
 
@@ -68,7 +70,7 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
     {
         var authorization = _http.HttpContext?.Request.Headers.Authorization.ToString();
         if (string.IsNullOrEmpty(authorization))
-            throw new UnauthorizedAccessException(ValidationErrorMessages.UserIdMissingFromToken);
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.UserIdMissingFromToken);
 
         var options = new CallOptions(new Metadata { { "authorization", authorization } },
             DateTime.UtcNow.Add(_settings.Timeout), cancellationToken);
@@ -83,11 +85,24 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
         }
         catch (RpcException error) when (error.StatusCode == StatusCode.InvalidArgument)
         {
-            throw new InvalidOperationException(error.Status.Detail, error);
+            IReadOnlyDictionary<string, string[]>? errors = null;
+            if (error.Trailers.GetValueBytes(ErrorMetadata.ValidationErrors) is { } data)
+            {
+                try { errors = JsonSerializer.Deserialize<Dictionary<string, string[]>>(data); }
+                catch (JsonException) { throw new SessionHistoryUnavailableException(error); }
+            }
+            throw new ApplicationErrorException(ErrorKind.Validation, error.Status.Detail,
+                error.Trailers.GetValue(ErrorMetadata.Code), error) { Errors = errors };
         }
         catch (RpcException error) when (error.StatusCode == StatusCode.Unauthenticated)
         {
-            throw new UnauthorizedAccessException(ValidationErrorMessages.UserIdMissingFromToken, error);
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.UserIdMissingFromToken,
+                innerException: error);
+        }
+        catch (RpcException error) when (error.StatusCode == StatusCode.PermissionDenied)
+        {
+            throw new ApplicationErrorException(ErrorKind.Forbidden, Common.Errors.ValidationErrorMessages.Forbidden,
+                innerException: error);
         }
         catch (RpcException error) when (error.StatusCode is StatusCode.Unavailable or StatusCode.DeadlineExceeded)
         {

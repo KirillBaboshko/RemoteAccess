@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using RemoteAccess.Common.Data;
+using RemoteAccess.Common.Errors;
 using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Data.DataProviders.Users.Model;
 using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
@@ -17,11 +18,13 @@ public sealed class ConfirmEmailHandler(IUsersRepository users, IEmailConfirmati
     {
         var user = await users.GetByIdAsync(request.UserId, cancellationToken);
         if (user is null || user.UserEmail.Email != request.Email)
-            throw new UnauthorizedAccessException(ValidationErrorMessages.ConfirmationTicketInvalid);
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.ConfirmationTicketInvalid,
+                "confirmation_ticket_invalid");
         if (user.IsEmailConfirmed) return null;
 
         if (!await notifications.VerifyAsync(user.Id, request.Email, request.TicketId, request.Code, cancellationToken))
-            throw new InvalidOperationException(ValidationErrorMessages.EmailCodeInvalid);
+            throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.EmailCodeInvalid,
+                "email_code_invalid");
         user.ConfirmEmail();
         try
         {

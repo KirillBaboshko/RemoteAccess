@@ -5,6 +5,7 @@ using RemoteAccess.Contracts.Signaling.Devices;
 using RemoteAccess.Data.DataProviders.Devices;
 using RemoteAccess.Infrastructure.Settings;
 using RemoteAccess.Domain.Models.Devices;
+using RemoteAccess.Common.Errors;
 
 namespace RemoteAccess.Infrastructure.Clients;
 
@@ -57,6 +58,14 @@ public sealed class SignalingDeviceAvailabilityProvider : IDeviceAvailabilityPro
         catch (RpcException error) when (error.StatusCode == StatusCode.Cancelled && cancellationToken.IsCancellationRequested)
         {
             throw new OperationCanceledException(error.Message, error, cancellationToken);
+        }
+        catch (RpcException error) when (error.StatusCode == StatusCode.Unauthenticated)
+        {
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.Unauthorized, innerException: error);
+        }
+        catch (RpcException error) when (error.StatusCode == StatusCode.PermissionDenied)
+        {
+            throw new ApplicationErrorException(ErrorKind.Forbidden, ValidationErrorMessages.Forbidden, innerException: error);
         }
         catch (RpcException error)
         {

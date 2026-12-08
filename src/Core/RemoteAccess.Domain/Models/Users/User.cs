@@ -1,4 +1,5 @@
-using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Errors;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 namespace RemoteAccess.Domain.Models.Users;
 
 using Microsoft.AspNetCore.Identity;
@@ -103,7 +104,8 @@ public class User : IdentityUser<Guid>
     {
         if (device.OwnerId != UserId)
         {
-            throw new InvalidOperationException(ValidationErrorMessages.DeviceNotOwnedByUser);
+            throw new ApplicationErrorException(ErrorKind.Forbidden, ValidationErrorMessages.DeviceNotOwnedByUser,
+                "device_owner_required");
         }
         _devices.Add(device);
         MarkAsUpdated();
@@ -116,7 +118,8 @@ public class User : IdentityUser<Guid>
     {
         if (device.OwnerId != UserId)
         {
-            throw new InvalidOperationException(ValidationErrorMessages.DeviceNotOwnedByUser);
+            throw new ApplicationErrorException(ErrorKind.Forbidden, ValidationErrorMessages.DeviceNotOwnedByUser,
+                "device_owner_required");
         }
         _devices.Remove(device);
         MarkAsUpdated();

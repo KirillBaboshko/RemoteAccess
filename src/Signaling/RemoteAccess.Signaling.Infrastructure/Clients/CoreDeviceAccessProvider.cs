@@ -5,6 +5,7 @@ using RemoteAccess.Signaling.Clients.Devices;
 using RemoteAccess.Signaling.Clients.Devices.Models;
 using RemoteAccess.Signaling.Domain.Exceptions;
 using RemoteAccess.Signaling.Infrastructure.Settings;
+using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
 
 namespace RemoteAccess.Signaling.Infrastructure.Clients;
 
@@ -32,21 +33,25 @@ public sealed class CoreDeviceAccessProvider : IDeviceAccessProvider
         {
             return null;
         }
-        catch (RpcException error) when (error.StatusCode is StatusCode.Unauthenticated or StatusCode.PermissionDenied)
+        catch (RpcException error) when (error.StatusCode == StatusCode.Unauthenticated)
         {
-            throw new SignalingException(ValidationErrorMessages.TokenRejected);
+            throw new SignalingException(ValidationErrorMessages.TokenRejected, ErrorKind.Unauthorized, "token_rejected", error);
+        }
+        catch (RpcException error) when (error.StatusCode == StatusCode.PermissionDenied)
+        {
+            throw new SignalingException(ValidationErrorMessages.OwnerRequired, ErrorKind.Forbidden, "device_owner_required", error);
         }
         catch (RpcException error) when (error.StatusCode == StatusCode.Cancelled && cancellationToken.IsCancellationRequested)
         {
             throw new OperationCanceledException(error.Message, error, cancellationToken);
         }
-        catch (RpcException)
+        catch (RpcException error)
         {
-            throw new SignalingException(ValidationErrorMessages.CoreUnavailable);
+            throw new SignalingException(ValidationErrorMessages.CoreUnavailable, ErrorKind.Unavailable, "core_unavailable", error);
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException error) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new SignalingException(ValidationErrorMessages.CoreUnavailable);
+            throw new SignalingException(ValidationErrorMessages.CoreUnavailable, ErrorKind.Unavailable, "core_unavailable", error);
         }
     }
 }

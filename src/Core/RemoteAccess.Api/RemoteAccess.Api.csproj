@@ -14,6 +14,7 @@
     <ProjectReference Include="..\RemoteAccess.Application\RemoteAccess.Application.csproj" />
     <ProjectReference Include="..\RemoteAccess.Infrastructure\RemoteAccess.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Contracts\RemoteAccess.Contracts.Core\RemoteAccess.Contracts.Core.csproj" />
+    <ProjectReference Include="../../Common/RemoteAccess.Common.AspNetCore/RemoteAccess.Common.AspNetCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

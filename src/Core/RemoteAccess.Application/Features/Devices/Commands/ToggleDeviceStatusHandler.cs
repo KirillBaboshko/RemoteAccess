@@ -1,7 +1,8 @@
 using MediatR;
 using RemoteAccess.Common.Data;
+using RemoteAccess.Common.Errors;
 using RemoteAccess.Domain.Models.Devices;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using RemoteAccess.Domain.Repositories;
 using RemoteAccess.Domain.Services.Devices;
 
@@ -24,7 +25,8 @@ public sealed class ToggleDeviceStatusHandler : IRequestHandler<ToggleDeviceStat
     public async Task<DeviceStatus> Handle(ToggleDeviceStatusCommand request, CancellationToken cancellationToken)
     {
         var device = await _devicesRepository.GetDeviceById(new DeviceId(request.Device.DeviceId), cancellationToken)
-            ?? throw new InvalidOperationException(ValidationErrorMessages.DeviceRemovedDuringStatusUpdate);
+            ?? throw new ApplicationErrorException(ErrorKind.NotFound, ValidationErrorMessages.DeviceRemovedDuringStatusUpdate,
+                "device_not_found");
         var previousVersion = device.StatusVersion;
         device.ToggleStatus();
         if (device.StatusVersion != previousVersion)

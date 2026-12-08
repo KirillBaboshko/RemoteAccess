@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 using RemoteAccess.Common.Extensions;
 using RemoteAccess.Application.Features.Devices.Queries;
 using RemoteAccess.Contracts.Core.Devices;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Errors;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 
 namespace RemoteAccess.Api.Grpc.Devices;
 
@@ -28,7 +29,7 @@ public sealed class DeviceAccessGrpcService : DeviceAccess.DeviceAccessBase
             context.GetHttpContext().User.GetUserId()), context.CancellationToken);
 
         if (access is null)
-            throw new RpcException(new Status(StatusCode.NotFound, ValidationErrorMessages.DeviceNotFound));
+            throw new ApplicationErrorException(ErrorKind.NotFound, ValidationErrorMessages.DeviceNotFound, "device_not_found");
 
         return new GetDeviceAccessResponse
         {

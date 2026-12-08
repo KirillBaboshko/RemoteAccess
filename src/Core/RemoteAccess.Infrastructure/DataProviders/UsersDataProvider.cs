@@ -1,5 +1,6 @@
 using AutoMapper;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Errors;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using Microsoft.EntityFrameworkCore;
 using RemoteAccess.Data.DataProviders.Users;
 using RemoteAccess.Data.DataProviders.Users.Model;
@@ -31,7 +32,8 @@ public class UsersDataProvider : IUserDataProvider
 
         if (user == null)
         {
-            throw new ArgumentNullException(nameof(user), ValidationErrorMessages.UserNotFound);
+            throw new ApplicationErrorException(ErrorKind.NotFound, ValidationErrorMessages.UserNotFound,
+                "user_not_found");
         }
 
         return _mapper.Map<UserModel>(user);

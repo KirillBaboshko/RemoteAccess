@@ -1,5 +1,7 @@
 ﻿using RemoteAccess.Domain.Models.Ecxeptions;
 using RemoteAccess.Common.Domain;
+using ApplicationErrorException = RemoteAccess.Common.Errors.ApplicationErrorException;
+using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
 using RemoteAccess.Domain.Models.Users;
 
 namespace RemoteAccess.Domain.Models.Devices;
@@ -82,7 +84,7 @@ public class Device : Entity<DeviceId, Guid>
     public void UpdateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException(ValidationErrorMessages.DeviceNameRequired, nameof(name));
+            throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.DeviceNameRequired);
 
         Name = name;
         MarkAsUpdated();

@@ -1,7 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using RemoteAccess.Common.Data;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Errors;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using RemoteAccess.Domain.Models.Users;
 using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Data.DataProviders.Users.Model;
@@ -36,7 +37,8 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
         var password = request.DataInfo.Password;
         var result = user?.VerifyPassword(_hasher, password) ?? PasswordVerificationResult.Failed;
         if (user is null || result == PasswordVerificationResult.Failed)
-            throw new UnauthorizedAccessException(ValidationErrorMessages.InvalidCredentials);
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.InvalidCredentials,
+                "invalid_credentials");
 
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
         {

@@ -11,6 +11,7 @@
     <ProjectReference Include="..\RemoteAccess.Signaling.Clients\RemoteAccess.Signaling.Clients.csproj" />
     <ProjectReference Include="..\RemoteAccess.Signaling.Infrastructure\RemoteAccess.Signaling.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Contracts\RemoteAccess.Contracts.Signaling\RemoteAccess.Contracts.Signaling.csproj" />
+    <ProjectReference Include="../../Common/RemoteAccess.Common.AspNetCore/RemoteAccess.Common.AspNetCore.csproj" />
     <PackageReference Include="Grpc.AspNetCore.Server" Version="2.80.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
   </ItemGroup>

@@ -1,6 +1,7 @@
 using RemoteAccess.Common.Data;
+using RemoteAccess.Common.Errors;
 using RemoteAccess.Data.DataProviders.Sessions.Model;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 
 namespace RemoteAccess.Data.DataProviders.Sessions;
 
@@ -11,4 +12,5 @@ public interface ISessionHistoryProvider
 }
 
 public sealed class SessionHistoryUnavailableException(Exception innerException)
-    : Exception(ValidationErrorMessages.HistoryUnavailable, innerException);
+    : ApplicationErrorException(ErrorKind.Unavailable, ValidationErrorMessages.HistoryUnavailable,
+        "session_history_unavailable", innerException);

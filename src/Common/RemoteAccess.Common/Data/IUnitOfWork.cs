@@ -32,4 +32,5 @@ public interface IUnitOfWork
 }
 
 public sealed class UnitOfWorkConcurrencyException(Exception innerException)
-    : Exception(Errors.ValidationErrorMessages.ConcurrentUpdate, innerException);
+    : Common.Errors.ApplicationErrorException(Common.Errors.ErrorKind.Conflict,
+        RemoteAccess.Common.Data.Errors.ValidationErrorMessages.ConcurrentUpdate, "concurrent_update", innerException);

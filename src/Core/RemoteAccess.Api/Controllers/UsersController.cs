@@ -48,7 +48,7 @@ namespace RemoteAccess.Api.Controllers
         {
             var session = await _sender.Send(new UserSessionByIdQuery(sessionId), cancellationToken);
             return session is null
-                ? Problem(title: ValidationErrorMessages.HistoryNotFound, statusCode: StatusCodes.Status404NotFound)
+                ? Problem(detail: ValidationErrorMessages.HistoryNotFound, statusCode: StatusCodes.Status404NotFound)
                 : Ok(session);
         }
     }

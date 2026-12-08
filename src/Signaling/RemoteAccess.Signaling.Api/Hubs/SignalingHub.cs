@@ -14,6 +14,8 @@ using RemoteAccess.Signaling.Application.Features.WebRtc.Models;
 using RemoteAccess.Signaling.Clients.Signaling;
 using RemoteAccess.Signaling.Clients.Ice.Models;
 using RemoteAccess.Signaling.Clients.Signaling.Models;
+using ApplicationErrorException = RemoteAccess.Common.Errors.ApplicationErrorException;
+using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
 
 namespace RemoteAccess.Signaling.Api.Hubs;
 
@@ -75,7 +77,7 @@ public sealed class SignalingHub : Hub<ISignalingClient>
     private SignalingCaller GetCaller()
     {
         if (!Context.User.TryGetNonEmptyUserId(out var userId))
-            throw new HubException(ValidationErrorMessages.UserRequired);
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.UserRequired);
 
         var http = Context.GetHttpContext();
         var header = http?.Request.Headers.Authorization.ToString();
@@ -83,7 +85,7 @@ public sealed class SignalingHub : Hub<ISignalingClient>
             ? header[7..]
             : http?.Request.Query["access_token"].ToString();
         if (string.IsNullOrWhiteSpace(token))
-            throw new HubException(ValidationErrorMessages.TokenRequired);
+            throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.TokenRequired);
 
         return new SignalingCaller(userId, Context.ConnectionId, token);
     }

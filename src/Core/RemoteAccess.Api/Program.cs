@@ -1,9 +1,8 @@
 using System.Text;
-using RemoteAccess.Common.Data;
-using RemoteAccess.Common.EntityFrameworkCore.Data;
+using RemoteAccess.Common.AspNetCore;
+using RemoteAccess.Common.AspNetCore.Grpc;
 using RemoteAccess.Infrastructure.Database;
 using RemoteAccess.Common.Security;
-using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Common.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -13,13 +12,11 @@ using RemoteAccess.Application;
 using RemoteAccess.Infrastructure;
 using FluentValidation;
 using RemoteAccess.Api.Grpc.Devices;
-using RemoteAccess.Api.Grpc.Interceptors;
 using RemoteAccess.Contracts.Core.Devices;
-using RemoteAccess.Data.DataProviders.Devices;
-using RemoteAccess.Data.DataProviders.Sessions;
 using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddErrorHandling();
 
 builder.Services.AddControllers(options =>
 {
@@ -64,6 +61,7 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.IncludeErrorDetails = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -80,7 +78,8 @@ builder.Services
         {
             OnTokenValidated = context =>
             {
-                if (context.Principal?.FindFirst(EmailAuthentication.VerifiedClaim)?.Value != "true")
+                if (!context.Principal.TryGetNonEmptyUserId(out _) ||
+                    context.Principal?.FindFirst(EmailAuthentication.VerifiedClaim)?.Value != "true")
                     context.Fail(ValidationErrorMessages.EmailUnconfirmed);
                 return Task.CompletedTask;
             },
@@ -99,6 +98,7 @@ builder.Services
     })
     .AddJwtBearer(EmailAuthentication.ConfirmationScheme, options =>
     {
+        options.IncludeErrorDetails = false;
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -134,34 +134,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseExceptionHandler(errorApp =>
+app.UseExceptionHandler();
+
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api =>
 {
-    errorApp.Run(async context =>
-    {
-        var error = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
-        context.Response.ContentType = "application/json";
-        context.Response.StatusCode = error switch
-        {
-            _ when error.IsDatabaseUnavailable() => StatusCodes.Status503ServiceUnavailable,
-            DeviceAvailabilityUnavailableException or SessionHistoryUnavailableException => StatusCodes.Status503ServiceUnavailable,
-            ConfirmationUnavailableException => StatusCodes.Status503ServiceUnavailable,
-            EmailAlreadyRegisteredException or UnitOfWorkConcurrencyException => StatusCodes.Status409Conflict,
-            ConfirmationRateLimitedException => StatusCodes.Status429TooManyRequests,
-            UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-            InvalidOperationException or ValidationException => StatusCodes.Status400BadRequest,
-            _ => StatusCodes.Status500InternalServerError
-        };
-
-        await context.Response.WriteAsJsonAsync(new
-        {
-            error = error.IsDatabaseUnavailable()
-                ? ValidationErrorMessages.DatabaseUnavailable
-                : error?.Message ?? "Неизвестная ошибка"
-        });
-    });
+    api.UseErrorStatusPages();
+    api.UseHttpsRedirection();
 });
-
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"), api => api.UseHttpsRedirection());
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

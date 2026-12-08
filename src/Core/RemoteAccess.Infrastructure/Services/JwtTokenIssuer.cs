@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RemoteAccess.Common.Extensions;
 using RemoteAccess.Common.Security;
+using RemoteAccess.Common.Errors;
 using RemoteAccess.Domain.Models.Users;
 using RemoteAccess.Domain.Services.Token;
 
@@ -15,7 +16,9 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options) : ITokenIssuer
 
     public Token CreateAccessToken(User user)
     {
-        if (!user.IsEmailConfirmed) throw new UnauthorizedAccessException(Domain.Models.Ecxeptions.ValidationErrorMessages.EmailUnconfirmed);
+        if (!user.IsEmailConfirmed)
+            throw new ApplicationErrorException(ErrorKind.Forbidden, Domain.Models.Ecxeptions.ValidationErrorMessages.EmailUnconfirmed,
+                "email_unconfirmed");
         return Issue(user, _options.Audience, _options.LifeTime, new Claim(EmailAuthentication.VerifiedClaim, "true"));
     }
 

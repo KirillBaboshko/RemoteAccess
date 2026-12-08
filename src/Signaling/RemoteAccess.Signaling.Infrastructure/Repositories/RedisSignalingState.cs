@@ -11,6 +11,7 @@ using RemoteAccess.Signaling.Infrastructure.Redis;
 using RemoteAccess.Signaling.Application.Features.Sessions.Models;
 using RemoteAccess.Signaling.Infrastructure.Redis.Models;
 using RemoteAccess.Signaling.Domain.Models.Devices;
+using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
 
 namespace RemoteAccess.Signaling.Infrastructure.Repositories;
 
@@ -138,9 +139,9 @@ public sealed class RedisSignalingState : ISignalingState
             result.EnsureSuccess();
             return result;
         }
-        catch (RedisClientException)
+        catch (RedisClientException error)
         {
-            throw new SignalingException(ValidationErrorMessages.RedisUnavailable);
+            throw new SignalingException(ValidationErrorMessages.RedisUnavailable, ErrorKind.Unavailable, "redis_unavailable", error);
         }
     }
 }

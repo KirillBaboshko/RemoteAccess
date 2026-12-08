@@ -1,5 +1,6 @@
 using RemoteAccess.Domain.Models.Devices;
-using RemoteAccess.Domain.Models.Ecxeptions;
+using RemoteAccess.Common.Errors;
+using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 
 namespace RemoteAccess.Data.DataProviders.Devices;
 
@@ -9,8 +10,9 @@ public interface IDeviceAvailabilityProvider
         IReadOnlyCollection<Guid> deviceIds, CancellationToken cancellationToken);
 }
 
-public sealed class DeviceAvailabilityUnavailableException : Exception
+public sealed class DeviceAvailabilityUnavailableException : ApplicationErrorException
 {
     public DeviceAvailabilityUnavailableException(Exception? innerException = null)
-        : base(ValidationErrorMessages.DeviceAvailabilityUnavailable, innerException) { }
+        : base(ErrorKind.Unavailable, ValidationErrorMessages.DeviceAvailabilityUnavailable,
+            "device_availability_unavailable", innerException) { }
 }
