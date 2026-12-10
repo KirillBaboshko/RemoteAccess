@@ -10,4 +10,6 @@ public sealed class SessionOptions
     public TimeSpan SessionLease { get; set; } = TimeSpan.FromMinutes(2);
     public TimeSpan CleanupGrace { get; set; } = TimeSpan.FromMinutes(1);
     public TimeSpan CleanupInterval { get; set; } = TimeSpan.FromSeconds(5);
+    public TimeSpan CompletedSnapshotRetention { get; set; } = TimeSpan.FromDays(1);
+    public TimeSpan StreamReaderLease { get; set; } = TimeSpan.FromMinutes(1);
 }

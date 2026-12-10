@@ -35,6 +35,8 @@ public static class ValidationErrorMessages
     public const string PendingTimeoutInvalid = "Время ожидания ответа на запрос должно быть больше нуля";
     public const string UnexpectedError = "Не удалось выполнить операцию сигнализации";
     public const string SessionLeaseOptionsInvalid = "Некорректно настроены сроки аренды и период обслуживания сессий";
+    public const string SnapshotRetentionInvalid = "Срок хранения завершённых снимков сессий должен быть больше нуля";
+    public const string SessionReaderLeaseInvalid = "Срок аренды читателя потока должен быть не меньше секунды и превышать два интервала очистки";
     public const string InfrastructureSettingsRequired = "Отсутствуют настройки инфраструктуры";
     public const string DatabaseConnectionRequired = "Не задана строка подключения ConnectionStrings:Database";
     public const string DatabaseUnavailable = "База данных временно недоступна, попробуйте позже";

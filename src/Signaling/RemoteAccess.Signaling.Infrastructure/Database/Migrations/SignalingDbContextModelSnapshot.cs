@@ -92,6 +92,37 @@ namespace RemoteAccess.Signaling.Infrastructure.Database.Migrations
 
                     b.ToTable("SessionHistory");
                 });
+
+            modelBuilder.Entity("RemoteAccess.Signaling.Infrastructure.Database.Models.SessionHistoryCheckpoint", b =>
+                {
+                    b.Property<string>("StreamKey")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Position")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("StreamKey");
+
+                    b.ToTable("SessionHistoryCheckpoints");
+                });
+
+            modelBuilder.Entity("RemoteAccess.Signaling.Infrastructure.Database.Models.SessionSnapshotCleanup", b =>
+                {
+                    b.Property<string>("StreamKey")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Position")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("StreamKey", "Position");
+
+                    b.ToTable("SessionSnapshotCleanups");
+                });
 #pragma warning restore 612, 618
         }
     }

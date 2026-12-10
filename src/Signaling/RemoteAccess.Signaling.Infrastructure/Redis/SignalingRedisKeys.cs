@@ -16,9 +16,15 @@ public static class SignalingRedisKeys
     public const string HostDeadlines = "host-deadlines";
     public const string ClosedConnections = "closed-connection:";
     public const string SessionEventPositions = "session-event-positions";
+    public const string SessionSnapshotCleanup = "session-snapshot-cleanup";
+    public const string SessionStreamReaders = "session-stream-readers";
+    public const string SessionStreamReaderLeases = "session-stream-reader-leases";
     public const string OfflineDevices = "offline-device:";
     public const string DeviceStatuses = "device-status:";
     public const string Backplane = "backplane";
+
+    public static IReadOnlyList<string> SessionStreamKeys { get; } =
+        [SessionEvents, SessionEventPositions, SessionSnapshotCleanup, SessionStreamReaders, SessionStreamReaderLeases];
 
     public static IReadOnlyList<string> StateKeys { get; } =
         [Connections, Hosts, Sessions, BusyDevices, ConnectionSessions, Deadlines, SessionEvents,

@@ -5,6 +5,7 @@ namespace RemoteAccess.Signaling.Infrastructure.Redis;
 public static class SignalingRedisScripts
 {
     private static readonly string Shared = ReadResource("Shared");
+    private static readonly string StreamShared = ReadResource("StreamShared");
 
     public static string Connect { get; } = Load("Connect");
     public static string RegisterHost { get; } = Load("RegisterHost");
@@ -19,8 +20,12 @@ public static class SignalingRedisScripts
     public static string ReportConnectionState { get; } = Load("ReportConnectionState");
     public static string GetDeviceAvailability { get; } = Load("GetDeviceAvailability");
     public static string UpdateDeviceStatus { get; } = Load("UpdateDeviceStatus");
+    public static string SessionStreamReader { get; } = LoadStream("SessionStreamReader");
+    public static string ConfirmSessionHistory { get; } = LoadStream("ConfirmSessionHistory");
+    public static string CleanupSessionSnapshots { get; } = LoadStream("CleanupSessionSnapshots");
 
     private static string Load(string name) => Shared + "\n" + ReadResource(name);
+    private static string LoadStream(string name) => StreamShared + "\n" + ReadResource(name);
 
     private static string ReadResource(string name)
     {

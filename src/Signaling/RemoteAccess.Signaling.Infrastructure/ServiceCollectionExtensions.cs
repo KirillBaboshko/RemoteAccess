@@ -79,6 +79,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISessionHistoryRepository, SessionHistoryRepository>();
         services.AddScoped<ISessionHistoryDataProvider, SessionHistoryDataProvider>();
         services.AddSingleton<ISignalingState, RedisSignalingState>();
+        services.AddSingleton<RedisSessionStream>();
         return services;
     }
 
@@ -120,6 +121,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<LocalConnections>();
         services.AddHostedService<SessionExpiryService>();
         services.AddHostedService<SessionHistoryService>();
+        services.AddHostedService<SessionHistoryCleanupService>();
         services.AddHostedService<SessionNotificationService>();
         services.AddHostedService<DeviceAvailabilityService>();
         return services;

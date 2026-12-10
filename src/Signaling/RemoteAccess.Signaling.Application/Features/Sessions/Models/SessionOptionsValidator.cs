@@ -15,5 +15,9 @@ public sealed class SessionOptionsValidator : AbstractValidator<SessionOptions>
         RuleFor(x => x.ConnectionLease).GreaterThan(x => x.CleanupInterval * 2).WithMessage(ValidationErrorMessages.SessionLeaseOptionsInvalid);
         RuleFor(x => x.SessionLease).GreaterThan(x => x.CleanupInterval * 2).WithMessage(ValidationErrorMessages.SessionLeaseOptionsInvalid);
         RuleFor(x => x.CleanupGrace).GreaterThan(TimeSpan.Zero).WithMessage(ValidationErrorMessages.SessionLeaseOptionsInvalid);
+        RuleFor(x => x.CompletedSnapshotRetention).GreaterThan(TimeSpan.Zero)
+            .WithMessage(ValidationErrorMessages.SnapshotRetentionInvalid);
+        RuleFor(x => x.StreamReaderLease).GreaterThanOrEqualTo(TimeSpan.FromSeconds(1))
+            .GreaterThan(x => x.CleanupInterval * 2).WithMessage(ValidationErrorMessages.SessionReaderLeaseInvalid);
     }
 }
