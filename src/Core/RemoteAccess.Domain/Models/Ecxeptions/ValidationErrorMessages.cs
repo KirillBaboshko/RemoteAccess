@@ -15,7 +15,7 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         public const string DeviceNotFound = "Устройство не найдено";
         public const string GrpcRequestFailed = "Не удалось выполнить внутренний запрос устройств";
         public const string DeviceNameRequired = "Требуется название устройства";
-        public const string DeviceSearchRequired = "Укажите идентификатор или название устройства для поиска";
+        public const string DeviceSearchRequired = "Укажите полный идентификатор устройства для поиска";
         public const string DeviceInvalidPlatformType = "Недопустимый тип платформы устройства";
         public const string DeviceOwnerNotFound = "Владелец устройства не найден";
         public const string DeviceOwnerMismatch = "Владелец устройства не совпадает с авторизованным пользователем";
