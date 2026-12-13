@@ -195,6 +195,13 @@ namespace RemoteAccess.Infrastructure.Database.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<byte[]>("AgentKeyHash")
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea");
+
+                    b.Property<long>("AgentVersion")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -205,6 +212,9 @@ namespace RemoteAccess.Infrastructure.Database.Migrations
 
                     b.Property<int>("PlatformType")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("RegistrationId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -225,6 +235,11 @@ namespace RemoteAccess.Infrastructure.Database.Migrations
                     b.HasIndex("Status");
 
                     b.HasIndex("_ownerId");
+
+                    b.HasIndex("_ownerId", "RegistrationId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Devices_OwnerId_RegistrationId")
+                        .HasFilter("\"RegistrationId\" IS NOT NULL");
 
                     b.ToTable("Devices");
                 });

@@ -55,6 +55,11 @@ public class AppDbContext : DbContext
             entity.Property(e => e.PlatformType).IsRequired();
             entity.Property(e => e.Status).IsRequired();
             entity.Property(e => e.StatusVersion).IsConcurrencyToken();
+            entity.Property(e => e.AgentKeyHash).HasMaxLength(32);
+            entity.Property(e => e.AgentVersion);
+            entity.Ignore(e => e.IsAgentEnabled);
+            entity.HasIndex("_ownerId", nameof(Device.RegistrationId)).IsUnique()
+                .HasDatabaseName("IX_Devices_OwnerId_RegistrationId").HasFilter("\"RegistrationId\" IS NOT NULL");
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired(false);
 

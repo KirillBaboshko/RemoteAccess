@@ -12,6 +12,8 @@ prefixes.closed = KEYS[10]
 local sessionEventPositions = KEYS[11]
 prefixes.offline = KEYS[12]
 prefixes['device-status'] = KEYS[13]
+prefixes['rejection-cooldown'] = KEYS[14]
+prefixes['connection-request-rate'] = KEYS[15]
 local function key(kind, id) return prefixes[kind] .. id end
 local function read(kind, id)
     local value = redis.call('GET', key(kind, id))
@@ -52,6 +54,10 @@ end
 local function callerConnected(userId, connectionId)
     local connection = read('connection', connectionId)
     return connection and connection.userId == userId and connection.nodeId == node
+end
+local function agentEnabled(deviceId, agentVersion)
+    local status = read('device-status', deviceId)
+    return status and status.isAgentEnabled and status.agentVersion == agentVersion
 end
 local function negotiationDeadline(session)
     if session.state ~= 1 or session.negotiationState == 3 then return nil end

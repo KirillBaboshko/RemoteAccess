@@ -11,6 +11,6 @@ public sealed class DeviceStatusChangedConsumer(ISender sender) : IConsumer<Devi
     {
         var message = context.Message;
         return sender.Send(new ApplyDeviceStatusChangedCommand(message.EventId, message.DeviceId,
-            message.StatusVersion, message.IsOnline), context.CancellationToken);
+            message.StatusVersion, message.IsOnline, message.AgentVersion, message.IsAgentEnabled), context.CancellationToken);
     }
 }

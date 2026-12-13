@@ -11,7 +11,7 @@ public sealed class DeviceStatusPublisher(ISendEndpointProvider endpoints) : IDe
     {
         var endpoint = await endpoints.GetSendEndpoint(new Uri("queue:" + DeviceStatusQueues.Changed));
         var message = new DeviceStatusChanged(Guid.NewGuid(), device.Id.Value, device.StatusVersion,
-            device.Status == DeviceStatus.Online);
+            device.Status == DeviceStatus.Online, device.AgentVersion, device.IsAgentEnabled);
         await endpoint.Send(message, context => context.MessageId = message.EventId, cancellationToken);
     }
 }

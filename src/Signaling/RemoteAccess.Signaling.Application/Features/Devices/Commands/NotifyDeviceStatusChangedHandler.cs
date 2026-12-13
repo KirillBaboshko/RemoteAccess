@@ -18,7 +18,8 @@ public sealed class NotifyDeviceStatusChangedHandler : IRequestHandler<NotifyDev
     public async Task<Unit> Handle(NotifyDeviceStatusChangedCommand request, CancellationToken cancellationToken)
     {
         var access = await _devices.GetAccess(request.DeviceId, request.AccessToken, cancellationToken);
-        await _state.UpdateDeviceStatusAsync(request.DeviceId, access?.IsOnline == true, access?.StatusVersion ?? 0, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.DeviceId, access?.IsOnline == true, access?.StatusVersion ?? 0,
+            access?.AgentVersion ?? 0, access?.IsAgentEnabled == true, cancellationToken);
         return Unit.Value;
     }
 }

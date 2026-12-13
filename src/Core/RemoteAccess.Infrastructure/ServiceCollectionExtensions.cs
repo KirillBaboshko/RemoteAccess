@@ -23,6 +23,7 @@ using RemoteAccess.Contracts.Signaling.Sessions;
 using RemoteAccess.Data.DataProviders.Sessions;
 using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 using Microsoft.Extensions.Options;
+using RemoteAccess.Common.Redis;
 
 namespace RemoteAccess.Infrastructure;
 
@@ -31,8 +32,12 @@ namespace RemoteAccess.Infrastructure;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddRedisClient(settings => configuration.GetSection("Redis").Bind(settings));
+        services.AddOptions<DeviceSecurityOptions>().BindConfiguration("DeviceSecurity")
+            .Validate(options => options.SearchesPerMinute > 0 && options.RegistrationsPerMinute > 0,
+                Common.Security.ValidationErrorMessages.RequestLimitsInvalid).ValidateOnStart();
         services.AddHttpContextAccessor();
         services.AddMassTransit(bus =>
         {

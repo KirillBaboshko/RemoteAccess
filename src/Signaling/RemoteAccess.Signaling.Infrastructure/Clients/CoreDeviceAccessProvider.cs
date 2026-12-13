@@ -20,14 +20,24 @@ public sealed class CoreDeviceAccessProvider : IDeviceAccessProvider
         _settings = settings.Value;
     }
 
-    public async Task<DeviceAccessModel?> GetAccess(Guid deviceId, string accessToken, CancellationToken cancellationToken)
+    public Task<DeviceAccessModel?> GetAccess(Guid deviceId, string accessToken, CancellationToken cancellationToken) =>
+        ExecuteAsync(headers => _client.GetAccessAsync(new GetDeviceAccessRequest { DeviceId = deviceId.ToString() },
+            headers, deadline: DateTime.UtcNow.Add(_settings.Timeout), cancellationToken: cancellationToken), accessToken, cancellationToken);
+
+    public Task<DeviceAccessModel?> AuthenticateAgent(Guid deviceId, string deviceKey, string accessToken, CancellationToken cancellationToken) =>
+        ExecuteAsync(headers => _client.AuthenticateAgentAsync(new AuthenticateDeviceAgentRequest
+            { DeviceId = deviceId.ToString(), DeviceKey = deviceKey }, headers,
+            deadline: DateTime.UtcNow.Add(_settings.Timeout), cancellationToken: cancellationToken), accessToken, cancellationToken);
+
+    private static async Task<DeviceAccessModel?> ExecuteAsync(Func<Metadata, AsyncUnaryCall<GetDeviceAccessResponse>> call,
+        string accessToken, CancellationToken cancellationToken)
     {
         try
         {
             var headers = new Metadata { { "authorization", "Bearer " + accessToken } };
-            var response = await _client.GetAccessAsync(new GetDeviceAccessRequest { DeviceId = deviceId.ToString() },
-                headers, deadline: DateTime.UtcNow.Add(_settings.Timeout), cancellationToken: cancellationToken);
-            return new DeviceAccessModel(response.IsOwner, response.Name, response.IsOnline, response.StatusVersion);
+            var response = await call(headers);
+            return new DeviceAccessModel(response.IsOwner, response.Name, response.IsOnline, response.StatusVersion,
+                response.AgentVersion, response.IsAgentEnabled);
         }
         catch (RpcException error) when (error.StatusCode == StatusCode.NotFound)
         {
@@ -39,7 +49,7 @@ public sealed class CoreDeviceAccessProvider : IDeviceAccessProvider
         }
         catch (RpcException error) when (error.StatusCode == StatusCode.PermissionDenied)
         {
-            throw new SignalingException(ValidationErrorMessages.OwnerRequired, ErrorKind.Forbidden, "device_owner_required", error);
+            throw new SignalingException(ValidationErrorMessages.DeviceAgentRejected, ErrorKind.Forbidden, "device_access_denied", error);
         }
         catch (RpcException error) when (error.StatusCode == StatusCode.Cancelled && cancellationToken.IsCancellationRequested)
         {

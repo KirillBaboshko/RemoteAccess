@@ -32,6 +32,10 @@ public class Device : Entity<DeviceId, Guid>
     /// </summary>
     public DeviceStatus Status { get; private set; }
     public long StatusVersion { get; private set; }
+    public Guid? RegistrationId { get; private set; }
+    public byte[]? AgentKeyHash { get; private set; }
+    public long AgentVersion { get; private set; }
+    public bool IsAgentEnabled => AgentKeyHash is not null;
 
     /// <summary>
     /// Можно ли подключиться к устройству
@@ -56,6 +60,24 @@ public class Device : Entity<DeviceId, Guid>
         PlatformType = platformType;
         Status = DeviceStatus.Offline;
         CreatedAt = DateTime.UtcNow;
+    }
+
+    public Device(UserId ownerId, string name, PlatformType platformType, Guid registrationId, byte[] agentKeyHash)
+        : this(ownerId, name, platformType)
+    {
+        RegistrationId = registrationId;
+        AgentKeyHash = agentKeyHash.ToArray();
+        AgentVersion = 1;
+    }
+
+    public void RevokeAgent()
+    {
+        if (!IsAgentEnabled) return;
+        AgentKeyHash = null;
+        AgentVersion++;
+        Status = DeviceStatus.Offline;
+        StatusVersion++;
+        MarkAsUpdated();
     }
 
     /// <summary>

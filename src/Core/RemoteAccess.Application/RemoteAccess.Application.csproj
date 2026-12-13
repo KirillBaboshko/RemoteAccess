@@ -103,4 +103,18 @@
       <DependentUpon>UserProfileQuery.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features/Devices/Queries/AuthenticateDeviceAgentQuery.cs">
+      <DependentUpon>AuthenticateDeviceAgentHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Queries/AuthenticateDeviceAgentQueryValidator.cs">
+      <DependentUpon>AuthenticateDeviceAgentQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/RevokeDeviceAgentCommand.cs">
+      <DependentUpon>RevokeDeviceAgentHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/RevokeDeviceAgentCommandValidator.cs">
+      <DependentUpon>RevokeDeviceAgentCommand.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
 </Project>

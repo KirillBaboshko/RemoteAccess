@@ -15,10 +15,13 @@ services:
       - RabbitMq__Password=${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
       - Jwt__Secret=${JWT_SECRET:-}
       - Signaling__BaseUrl=http://signaling:5101
+      - Redis__Configuration=redis:6379
       - Kestrel__Endpoints__Http__Url=http://+:8080
       - Kestrel__Endpoints__Grpc__Url=http://+:5080
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 

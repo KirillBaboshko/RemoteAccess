@@ -8,6 +8,8 @@ using RemoteAccess.Signaling.Domain.Models.Sessions;
 using RemoteAccess.Signaling.Domain.Repositories;
 using RemoteAccess.Signaling.Application.Features.Sessions.Models;
 using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
+using RemoteAccess.Common.Security;
+using ValidationErrorMessages = RemoteAccess.Signaling.Domain.Exceptions.ValidationErrorMessages;
 
 namespace RemoteAccess.Signaling.Application.Features.Sessions.Commands;
 
@@ -17,18 +19,22 @@ public sealed class RequestConnectionHandler : IRequestHandler<RequestConnection
     private readonly IMapper _mapper;
     private readonly SessionOptions _options;
     private readonly IDeviceAccessProvider _devices;
+    private readonly IRequestLimiter _limiter;
 
     public RequestConnectionHandler(ISignalingState state, IDeviceAccessProvider devices, IMapper mapper,
-        IOptions<SessionOptions> options)
+        IOptions<SessionOptions> options, IRequestLimiter limiter)
     {
         _state = state;
         _mapper = mapper;
         _options = options.Value;
         _devices = devices;
+        _limiter = limiter;
     }
 
     public async Task<SessionModel> Handle(RequestConnectionCommand request, CancellationToken cancellationToken)
     {
+        await _limiter.EnsureAllowedAsync($"connection-user:{request.Caller.UserId:D}", _options.ConnectionRequestsPerUserPerMinute,
+            TimeSpan.FromMinutes(1), cancellationToken);
         var token = request.Caller.AccessToken;
         var sourceAccess = await _devices.GetAccess(request.Request.SourceDeviceId, token, cancellationToken);
         if (sourceAccess?.IsOwner != true)
@@ -42,8 +48,10 @@ public sealed class RequestConnectionHandler : IRequestHandler<RequestConnection
         if (!targetAccess.IsOnline)
             throw new SignalingException(ValidationErrorMessages.DeviceOffline, code: "device_offline");
 
-        await _state.UpdateDeviceStatusAsync(request.Request.SourceDeviceId, sourceAccess.IsOnline, sourceAccess.StatusVersion, cancellationToken);
-        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, targetAccess.StatusVersion, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.Request.SourceDeviceId, sourceAccess.IsOnline, sourceAccess.StatusVersion,
+            sourceAccess.AgentVersion, sourceAccess.IsAgentEnabled, cancellationToken);
+        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, targetAccess.StatusVersion,
+            targetAccess.AgentVersion, targetAccess.IsAgentEnabled, cancellationToken);
         var source = new SessionParticipant(request.Caller.UserId, request.Request.SourceDeviceId, request.Caller.ConnectionId);
         var session = await _state.CreateSessionAsync(source, request.Request.TargetDeviceId, _options.PendingTimeout, cancellationToken);
         return _mapper.Map<SessionModel>(session);

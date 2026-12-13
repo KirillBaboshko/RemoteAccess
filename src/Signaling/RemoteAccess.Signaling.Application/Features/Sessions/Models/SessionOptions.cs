@@ -2,6 +2,9 @@ namespace RemoteAccess.Signaling.Application.Features.Sessions.Models;
 
 public sealed class SessionOptions
 {
+    public int ConnectionRequestsPerUserPerMinute { get; set; } = 10;
+    public int ConnectionRequestsPerDevicePerMinute { get; set; } = 6;
+    public TimeSpan RejectionCooldown { get; set; } = TimeSpan.FromSeconds(30);
     public TimeSpan PendingTimeout { get; set; } = TimeSpan.FromMinutes(1);
     public TimeSpan NegotiationTimeout { get; set; } = TimeSpan.FromMinutes(1);
     public TimeSpan ConnectionTimeout { get; set; } = TimeSpan.FromSeconds(30);

@@ -6,6 +6,10 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
 {
     public static class ValidationErrorMessages
     {
+        public const string DeviceRegistrationIdRequired = "Требуется идентификатор регистрации агента";
+        public const string DeviceKeyInvalid = "Требуется ключ агента: 32 случайных байта в виде 64 шестнадцатеричных символов";
+        public const string DeviceAgentRejected = "Учётные данные агента недействительны или отозваны";
+        public const string DeviceRegistrationConflict = "Идентификатор регистрации уже использован с другими данными";
         /// <summary>
         /// Требуется название продукта
         /// </summary>

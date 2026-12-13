@@ -16,5 +16,7 @@ if input.accepted then
     save(session, raw, leaseDeadline(session))
 else
     session = finish(session, raw, 2, 0)
+    redis.call('SET', key('rejection-cooldown', session.target.deviceId .. ':' .. session.source.userId),
+        '1', 'PX', input.rejectionCooldown)
 end
 return cjson.encode({session = session})

@@ -6,6 +6,7 @@ option csharp_namespace = "RemoteAccess.Contracts.Core.Devices";
 
 service DeviceAccess {
   rpc GetAccess (GetDeviceAccessRequest) returns (GetDeviceAccessResponse);
+  rpc AuthenticateAgent (AuthenticateDeviceAgentRequest) returns (GetDeviceAccessResponse);
 }
 
 message GetDeviceAccessRequest {
@@ -18,4 +19,11 @@ message GetDeviceAccessResponse {
   bool is_online = 3;
   reserved 4;
   int64 status_version = 5;
+  int64 agent_version = 6;
+  bool is_agent_enabled = 7;
+}
+
+message AuthenticateDeviceAgentRequest {
+  string device_id = 1;
+  string device_key = 2;
 }

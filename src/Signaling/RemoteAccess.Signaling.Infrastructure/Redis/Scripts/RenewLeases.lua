@@ -4,16 +4,16 @@ for _, registration in ipairs(input.connections) do
         local connection = read('connection', id)
         if not connection then
             connection = {userId = registration.userId, connectionId = id, nodeId = node,
-                hostDeviceId = registration.hostDeviceId}
+                hostDeviceId = registration.hostDeviceId, agentVersion = registration.agentVersion}
             redis.call('SET', key('connection', id), cjson.encode(connection), 'PX', connectionLease)
         end
         if connection.nodeId == node and connection.userId == registration.userId then
             redis.call('PEXPIRE', key('connection', id), connectionLease)
-            if connection.hostDeviceId ~= '' then
+            if connection.hostDeviceId ~= '' and agentEnabled(connection.hostDeviceId, connection.agentVersion) then
                 local deviceId = connection.hostDeviceId
                 local host = read('host', deviceId)
                 if not host then
-                    host = {userId = connection.userId, connectionId = id, deviceId = deviceId}
+                    host = {userId = connection.userId, connectionId = id, deviceId = deviceId, agentVersion = connection.agentVersion}
                     redis.call('SET', key('host', deviceId), cjson.encode(host), 'PX', connectionLease)
                     recordAvailability({deviceId})
                 end

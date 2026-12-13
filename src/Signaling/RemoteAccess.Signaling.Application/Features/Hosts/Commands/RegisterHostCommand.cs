@@ -3,4 +3,4 @@ using RemoteAccess.Signaling.Application.Models;
 
 namespace RemoteAccess.Signaling.Application.Features.Hosts.Commands;
 
-public record RegisterHostCommand(SignalingCaller Caller, Guid DeviceId) : IRequest<Unit>;
+public record RegisterHostCommand(SignalingCaller Caller, Guid DeviceId, string DeviceKey) : IRequest<Unit>;
