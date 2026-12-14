@@ -9,6 +9,7 @@ public interface ISignalingState
     Task ConnectAsync(Guid userId, string connectionId, CancellationToken cancellationToken);
     Task WatchDevicesAsync(Guid userId, string connectionId, Guid[] deviceIds, CancellationToken cancellationToken);
     Task RegisterHostAsync(SessionParticipant participant, long agentVersion, CancellationToken cancellationToken);
+    Task<Guid?> GetHostDeviceIdAsync(Guid userId, string connectionId, CancellationToken cancellationToken);
     Task<RemoteSession> CreateSessionAsync(SessionParticipant source, Guid targetDeviceId, TimeSpan pendingTimeout, CancellationToken cancellationToken);
     Task<RemoteSession> RespondAsync(Guid sessionId, string connectionId, bool accepted, CancellationToken cancellationToken);
     Task<RemoteSession> EndAsync(Guid sessionId, string connectionId, CancellationToken cancellationToken);

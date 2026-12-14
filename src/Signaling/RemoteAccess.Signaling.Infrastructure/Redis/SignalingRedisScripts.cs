@@ -9,6 +9,7 @@ public static class SignalingRedisScripts
 
     public static string Connect { get; } = Load("Connect");
     public static string RegisterHost { get; } = Load("RegisterHost");
+    public static string GetHostDeviceId { get; } = Load("GetHostDeviceId");
     public static string CreateSession { get; } = Load("CreateSession");
     public static string RespondToRequest { get; } = Load("RespondToRequest");
     public static string EndSession { get; } = Load("EndSession");

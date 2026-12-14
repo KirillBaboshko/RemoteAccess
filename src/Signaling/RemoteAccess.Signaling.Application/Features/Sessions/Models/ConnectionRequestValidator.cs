@@ -9,8 +9,6 @@ public sealed class ConnectionRequestValidator : AbstractValidator<ConnectionReq
 
     public ConnectionRequestValidator()
     {
-        RuleFor(x => x.SourceDeviceId).NotEmpty().WithMessage(ValidationErrorMessages.DeviceRequired);
-        RuleFor(x => x.TargetDeviceId).NotEmpty().WithMessage(ValidationErrorMessages.DeviceRequired)
-            .NotEqual(x => x.SourceDeviceId).WithMessage(ValidationErrorMessages.SelfConnection);
+        RuleFor(x => x.TargetDeviceId).NotEmpty().WithMessage(ValidationErrorMessages.DeviceRequired);
     }
 }

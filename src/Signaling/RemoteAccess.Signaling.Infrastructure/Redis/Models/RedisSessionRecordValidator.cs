@@ -19,13 +19,15 @@ public sealed class RedisSessionRecordValidator : AbstractValidator<RedisSession
         RuleFor(x => x.Source).NotNull().WithMessage(ValidationErrorMessages.RedisSessionInvalid).ChildRules(participant =>
         {
             participant.RuleFor(x => x.UserId).NotEmpty().WithMessage(ValidationErrorMessages.RedisSessionInvalid);
-            participant.RuleFor(x => x.DeviceId).NotEmpty().WithMessage(ValidationErrorMessages.RedisSessionInvalid);
+            participant.RuleFor(x => x.DeviceId).Must(id => !id.HasValue || id.Value != Guid.Empty)
+                .WithMessage(ValidationErrorMessages.RedisSessionInvalid);
             participant.RuleFor(x => x.ConnectionId).NotEmpty().WithMessage(ValidationErrorMessages.RedisSessionInvalid);
         });
         RuleFor(x => x.Target).NotNull().WithMessage(ValidationErrorMessages.RedisSessionInvalid).ChildRules(participant =>
         {
             participant.RuleFor(x => x.UserId).NotEmpty().WithMessage(ValidationErrorMessages.RedisSessionInvalid);
-            participant.RuleFor(x => x.DeviceId).NotEmpty().WithMessage(ValidationErrorMessages.RedisSessionInvalid);
+            participant.RuleFor(x => x.DeviceId).Must(id => id.HasValue && id.Value != Guid.Empty)
+                .WithMessage(ValidationErrorMessages.RedisSessionInvalid);
             participant.RuleFor(x => x.ConnectionId).NotEmpty().WithMessage(ValidationErrorMessages.RedisSessionInvalid);
         });
         RuleForEach(x => new long?[] { x.CreatedAt, x.ExpiresAt, x.AcceptedAt, x.EndedAt, x.NegotiationExpiresAt,

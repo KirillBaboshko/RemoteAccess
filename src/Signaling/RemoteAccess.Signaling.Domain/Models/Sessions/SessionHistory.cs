@@ -6,7 +6,7 @@ namespace RemoteAccess.Signaling.Domain.Models.Sessions;
 public sealed class SessionHistory : Entity<SessionId, Guid>
 {
     public Guid SourceUserId { get; private set; }
-    public Guid SourceDeviceId { get; private set; }
+    public Guid? SourceDeviceId { get; private set; }
     public Guid TargetUserId { get; private set; }
     public Guid TargetDeviceId { get; private set; }
     public DateTime? AcceptedAt { get; private set; }
@@ -33,7 +33,7 @@ public sealed class SessionHistory : Entity<SessionId, Guid>
         SourceUserId = session.Source.UserId;
         SourceDeviceId = session.Source.DeviceId;
         TargetUserId = session.Target.UserId;
-        TargetDeviceId = session.Target.DeviceId;
+        TargetDeviceId = session.Target.DeviceId!.Value;
         CreatedAt = session.CreatedAt;
         AcceptedAt = session.AcceptedAt;
         EndedAt = session.EndedAt;

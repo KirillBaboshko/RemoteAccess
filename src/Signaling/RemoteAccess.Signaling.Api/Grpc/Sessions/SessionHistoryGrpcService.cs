@@ -81,7 +81,6 @@ public sealed class SessionHistoryGrpcService : HistoryService.SessionHistoryBas
             SessionId = session.SessionId.ToString(),
             SourceUserId = session.SourceUserId.ToString(),
             TargetUserId = session.TargetUserId.ToString(),
-            SourceDeviceId = session.SourceDeviceId.ToString(),
             TargetDeviceId = session.TargetDeviceId.ToString(),
             State = session.State switch
             {
@@ -95,6 +94,7 @@ public sealed class SessionHistoryGrpcService : HistoryService.SessionHistoryBas
             ConnectedAt = session.ConnectedAt?.ToTimestamp(),
             EndedAt = session.EndedAt?.ToTimestamp()
         };
+        if (session.SourceDeviceId is { } sourceDeviceId) item.SourceDeviceId = sourceDeviceId.ToString();
         if (session.EndReason is { } reason) item.EndReason = reason.ToString();
         if (session.DurationSeconds is { } duration) item.DurationSeconds = duration;
         return item;

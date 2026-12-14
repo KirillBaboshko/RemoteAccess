@@ -6,7 +6,7 @@ using ValidationErrorMessages = RemoteAccess.Signaling.Domain.Exceptions.Validat
 namespace RemoteAccess.Signaling.Infrastructure.Redis.Models;
 
 public sealed record RedisStateResult(string? Error, RedisSessionRecord? Session, RedisSessionRecord[]? Sessions,
-    DeviceAvailability[]? Availability = null)
+    DeviceAvailability[]? Availability = null, Guid? DeviceId = null)
 {
     public void EnsureSuccess()
     {

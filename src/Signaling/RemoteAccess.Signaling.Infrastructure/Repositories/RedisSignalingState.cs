@@ -46,7 +46,13 @@ public sealed class RedisSignalingState : ISignalingState
     {
         await ExecuteAsync(SignalingRedisScripts.RegisterHost,
             new { participant.UserId, participant.DeviceId, participant.ConnectionId, agentVersion }, cancellationToken);
-        _local.RegisterHost(participant.ConnectionId, participant.DeviceId, agentVersion);
+        _local.RegisterHost(participant.ConnectionId, participant.DeviceId!.Value, agentVersion);
+    }
+
+    public async Task<Guid?> GetHostDeviceIdAsync(Guid userId, string connectionId, CancellationToken cancellationToken)
+    {
+        var result = await ExecuteAsync(SignalingRedisScripts.GetHostDeviceId, new { userId, connectionId }, cancellationToken);
+        return result.DeviceId;
     }
 
     public Task WatchDevicesAsync(Guid userId, string connectionId, Guid[] deviceIds, CancellationToken cancellationToken)

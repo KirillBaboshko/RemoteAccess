@@ -20,6 +20,19 @@ local function read(kind, id)
     if value then return cjson.decode(value), value end
 end
 local function failure(code) return cjson.encode({error = code}) end
+local function hasDevice(participant)
+    return participant.deviceId and participant.deviceId ~= cjson.null
+end
+local function sessionDeviceIds(session)
+    local deviceIds = {}
+    for _, participant in ipairs({session.source, session.target}) do
+        if hasDevice(participant) then table.insert(deviceIds, participant.deviceId) end
+    end
+    return deviceIds
+end
+local function deviceOffline(participant)
+    return hasDevice(participant) and redis.call('EXISTS', key('offline', participant.deviceId)) == 1
+end
 local function recordAvailability(deviceIds)
     redis.call('XADD', availabilityEvents, 'MAXLEN', '~', 10000, '*', 'change', cjson.encode({deviceIds = deviceIds}))
 end
@@ -94,26 +107,28 @@ local function save(session, previous, deadline)
     if previous then redis.call('ZREM', deadlines, previous) end
     redis.call('SET', key('session', session.id), raw, 'PXAT', deadline + grace)
     for _, participant in ipairs({session.source, session.target}) do
-        redis.call('SET', key('busy', participant.deviceId), session.id, 'PXAT', deadline + grace)
+        if hasDevice(participant) then
+            redis.call('SET', key('busy', participant.deviceId), session.id, 'PXAT', deadline + grace)
+        end
         local index = key('connection-sessions', participant.connectionId)
         redis.call('SADD', index, session.id)
         expireLater(index, deadline + grace)
     end
     redis.call('ZADD', deadlines, deadline, raw)
     record(session)
-    if not previous then recordAvailability({session.source.deviceId, session.target.deviceId}) end
+    if not previous then recordAvailability(sessionDeviceIds(session)) end
 end
 local function finish(session, raw, state, reason)
     redis.call('DEL', key('session', session.id))
     redis.call('ZREM', deadlines, raw)
     for _, participant in ipairs({session.source, session.target}) do
-        releaseDevice(participant.deviceId, session.id)
+        if hasDevice(participant) then releaseDevice(participant.deviceId, session.id) end
         redis.call('SREM', key('connection-sessions', participant.connectionId), session.id)
     end
     session.state, session.endReason, session.endedAt, session.updatedAt = state, reason, now, now
     session.version = session.version + 1
     record(session)
-    recordAvailability({session.source.deviceId, session.target.deviceId})
+    recordAvailability(sessionDeviceIds(session))
     return session
 end
 local function finishDeviceSession(deviceId, reason, statusVersion)
@@ -131,7 +146,7 @@ local function finishDeviceSession(deviceId, reason, statusVersion)
 end
 local function canRenew(session)
     return read('connection', session.source.connectionId) and read('connection', session.target.connectionId)
-        and redis.call('GET', key('busy', session.source.deviceId)) == session.id
+        and (not hasDevice(session.source) or redis.call('GET', key('busy', session.source.deviceId)) == session.id)
         and redis.call('GET', key('busy', session.target.deviceId)) == session.id
 end
 local function renewSession(session, raw)
@@ -140,7 +155,7 @@ local function renewSession(session, raw)
     local deadline = leaseDeadline(session)
     redis.call('PEXPIREAT', key('session', session.id), deadline + grace)
     for _, participant in ipairs({session.source, session.target}) do
-        redis.call('PEXPIREAT', key('busy', participant.deviceId), deadline + grace)
+        if hasDevice(participant) then redis.call('PEXPIREAT', key('busy', participant.deviceId), deadline + grace) end
         expireLater(key('connection-sessions', participant.connectionId), deadline + grace)
     end
     redis.call('ZADD', deadlines, deadline, raw)

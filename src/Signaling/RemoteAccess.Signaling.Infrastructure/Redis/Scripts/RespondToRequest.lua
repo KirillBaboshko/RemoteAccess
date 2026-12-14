@@ -7,7 +7,7 @@ if session.state ~= 0 then
     return failure('RequestUnavailable')
 end
 if not raw or session.expiresAt <= now or not canRenew(session) then return failure('RequestUnavailable') end
-if redis.call('EXISTS', key('offline', session.source.deviceId), key('offline', session.target.deviceId)) > 0 then
+if deviceOffline(session.source) or deviceOffline(session.target) then
     return failure('DeviceOffline')
 end
 if input.accepted then
