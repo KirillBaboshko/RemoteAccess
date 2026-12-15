@@ -4,8 +4,7 @@ using MassTransit;
 using RemoteAccess.Common.RabbitMq;
 using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Domain.Services.Devices;
-using Microsoft.AspNetCore.Identity;
-using RemoteAccess.Domain.Models.Users;
+using RemoteAccess.Domain.Services.Passwords;
 using Microsoft.Extensions.DependencyInjection;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Data.DataProviders.Users;
@@ -36,7 +35,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddRedisClient(settings => configuration.GetSection("Redis").Bind(settings));
         services.AddOptions<DeviceSecurityOptions>().BindConfiguration("DeviceSecurity")
-            .Validate(options => options.SearchesPerMinute > 0 && options.RegistrationsPerMinute > 0,
+            .Validate(options => options.SearchesPerMinute > 0 && options.RegistrationsPerMinute > 0
+                && options.AgentCredentialUpdatesPerMinute > 0,
                 Common.Security.ValidationErrorMessages.RequestLimitsInvalid).ValidateOnStart();
         services.AddHttpContextAccessor();
         services.AddMassTransit(bus =>
@@ -51,7 +51,7 @@ public static class ServiceCollectionExtensions
         });
         services.AddScoped<IEmailConfirmationClient, EmailConfirmationClient>();
         services.AddScoped<IDeviceStatusPublisher, DeviceStatusPublisher>();
-        services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.AddScoped<IPasswordHashProvider, PasswordHashProvider>();
         services.AddOptions<SignalingApiSettings>().BindConfiguration("Signaling")
             .Validate(settings => settings.BaseUrl is { IsAbsoluteUri: true, Scheme: "http" or "https" }
                 && settings.Timeout > TimeSpan.Zero,

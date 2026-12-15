@@ -80,6 +80,29 @@ public class Device : Entity<DeviceId, Guid>
         MarkAsUpdated();
     }
 
+    public void UpdateAgentCredentials(Guid registrationId, byte[] keyHash)
+    {
+        if (RegistrationId.HasValue && RegistrationId != registrationId)
+            throw new ApplicationErrorException(ErrorKind.Conflict, ValidationErrorMessages.DeviceRegistrationImmutable,
+                "device_registration_immutable");
+        RegistrationId = registrationId;
+        AgentKeyHash = keyHash.ToArray();
+        AgentVersion++;
+        Status = DeviceStatus.Offline;
+        StatusVersion++;
+        MarkAsUpdated();
+    }
+
+    public void SetStatus(DeviceStatus status)
+    {
+        if (status is not (DeviceStatus.Online or DeviceStatus.Offline))
+            throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.DeviceStatusInvalid);
+        if (Status == status) return;
+        Status = status;
+        StatusVersion++;
+        MarkAsUpdated();
+    }
+
     /// <summary>
     /// Переключить статус устройства между Online и Offline
     /// </summary>

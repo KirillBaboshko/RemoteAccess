@@ -62,6 +62,27 @@ namespace RemoteAccess.Api.Controllers
             return NoContent();
         }
 
+        [HttpPut("{deviceId:guid}/status")]
+        [ProducesResponseType(typeof(DeviceStatus), StatusCodes.Status200OK)]
+        public Task<DeviceStatus> SetStatus(Guid deviceId, [FromBody] SetDeviceStatusRequest request,
+            CancellationToken cancellationToken) =>
+            _sender.Send(new SetDeviceStatusCommand(deviceId, User.GetUserId(), request), cancellationToken);
+
+        [HttpGet("{deviceId:guid}/agent-credentials")]
+        [ProducesResponseType(typeof(DeviceAgentModel), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<DeviceAgentModel>> GetAgent(Guid deviceId, CancellationToken cancellationToken)
+        {
+            var agent = await _sender.Send(new DeviceAgentQuery(deviceId, User.GetUserId()), cancellationToken);
+            return agent is null ? NotFound() : Ok(agent);
+        }
+
+        [HttpPut("{deviceId:guid}/agent-credentials")]
+        [ProducesResponseType(typeof(DeviceAgentModel), StatusCodes.Status200OK)]
+        public Task<DeviceAgentModel> UpdateAgent(Guid deviceId, [FromBody] DeviceAgentCredentialsRequest request,
+            CancellationToken cancellationToken) =>
+            _sender.Send(new UpdateDeviceAgentCommand(deviceId, User.GetUserId(), request), cancellationToken);
+
     }
 
 }

@@ -58,6 +58,16 @@ public class DevicesDataProvider : IDeviceDataProvider
             device.Status == DeviceStatus.Online, device.StatusVersion, device.AgentVersion, device.IsAgentEnabled);
     }
 
+    public async Task<DeviceAgentModel?> GetDeviceAgent(Guid deviceId, Guid userId, CancellationToken cancellationToken)
+    {
+        var id = new DeviceId(deviceId);
+        var agent = await _devices.AsNoTracking()
+            .Where(device => device.Id == id && EF.Property<Guid>(device, "_ownerId") == userId)
+            .Select(device => new { device.Id, device.RegistrationId, device.AgentVersion, Enabled = device.AgentKeyHash != null })
+            .SingleOrDefaultAsync(cancellationToken);
+        return agent is null ? null : new DeviceAgentModel(agent.Id.Value, agent.RegistrationId, agent.AgentVersion, agent.Enabled);
+    }
+
     private async Task<List<DeviceModel>> AddAvailability(List<DeviceModel> devices, CancellationToken cancellationToken)
     {
         if (devices.Count == 0) return devices;

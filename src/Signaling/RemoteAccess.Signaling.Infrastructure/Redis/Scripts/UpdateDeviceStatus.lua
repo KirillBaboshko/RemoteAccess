@@ -5,8 +5,8 @@ if current and (current.version > input.statusVersion or
     (current.version == input.statusVersion and (current.agentVersion or 0) >= input.agentVersion)) then return '{}' end
 redis.call('SET', key('device-status', input.deviceId), cjson.encode({version = input.statusVersion,
     isOnline = input.isOnline, agentVersion = input.agentVersion, isAgentEnabled = input.isAgentEnabled}))
-if not input.isAgentEnabled then
-    local host = read('host', input.deviceId)
+local host = read('host', input.deviceId)
+if not input.isAgentEnabled or (host and host.agentVersion ~= input.agentVersion) then
     if host then
         local connection = read('connection', host.connectionId)
         if connection and connection.hostDeviceId == input.deviceId then

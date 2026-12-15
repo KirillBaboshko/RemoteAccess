@@ -10,6 +10,10 @@ namespace RemoteAccess.Domain.Models.Ecxeptions
         public const string DeviceKeyInvalid = "Требуется ключ агента: 32 случайных байта в виде 64 шестнадцатеричных символов";
         public const string DeviceAgentRejected = "Учётные данные агента недействительны или отозваны";
         public const string DeviceRegistrationConflict = "Идентификатор регистрации уже использован с другими данными";
+        public const string DeviceRegistrationImmutable = "Для этого устройства необходимо использовать сохранённый идентификатор регистрации";
+        public const string DeviceAgentVersionInvalid = "Версия ключа агента не может быть отрицательной";
+        public const string DeviceAgentVersionConflict = "Ключ агента уже изменён, получите актуальное состояние устройства";
+        public const string DeviceStatusInvalid = "Разрешена установка только статуса Online или Offline";
         /// <summary>
         /// Требуется название продукта
         /// </summary>
