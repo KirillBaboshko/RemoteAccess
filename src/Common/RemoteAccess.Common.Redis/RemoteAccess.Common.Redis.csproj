@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\RemoteAccess.Common\RemoteAccess.Common.csproj" />
     <ProjectReference Include="..\RemoteAccess.Common.Redis.Abstractions\RemoteAccess.Common.Redis.Abstractions.csproj" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.27" />
     <PackageReference Include="FluentValidation" Version="12.2.0" />

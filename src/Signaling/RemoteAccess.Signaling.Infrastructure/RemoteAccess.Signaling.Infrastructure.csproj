@@ -45,5 +45,8 @@
     <Compile Update="Database/Migrations/20261209151808_SessionHistoryCheckpointAndCleanup.Designer.cs">
       <DependentUpon>20261209151808_SessionHistoryCheckpointAndCleanup.cs</DependentUpon>
     </Compile>
+    <Compile Update="Database/Migrations/20261214084513_BrowserSessionSource.Designer.cs">
+      <DependentUpon>20261214084513_BrowserSessionSource.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 </Project>

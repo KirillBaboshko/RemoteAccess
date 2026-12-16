@@ -42,10 +42,24 @@ public sealed class RedisSignalingState : ISignalingState
         }
     }
 
-    public async Task RegisterHostAsync(SessionParticipant participant, CancellationToken cancellationToken)
+    public async Task RegisterHostAsync(SessionParticipant participant, long agentVersion, CancellationToken cancellationToken)
     {
-        await ExecuteAsync(SignalingRedisScripts.RegisterHost, participant, cancellationToken);
-        _local.RegisterHost(participant.ConnectionId, participant.DeviceId);
+        await ExecuteAsync(SignalingRedisScripts.RegisterHost,
+            new { participant.UserId, participant.DeviceId, participant.ConnectionId, agentVersion }, cancellationToken);
+        _local.RegisterHost(participant.ConnectionId, participant.DeviceId!.Value, agentVersion);
+    }
+
+    public async Task<Guid?> GetHostDeviceIdAsync(Guid userId, string connectionId, CancellationToken cancellationToken)
+    {
+        var result = await ExecuteAsync(SignalingRedisScripts.GetHostDeviceId, new { userId, connectionId }, cancellationToken);
+        return result.DeviceId;
+    }
+
+    public Task WatchDevicesAsync(Guid userId, string connectionId, Guid[] deviceIds, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        _local.WatchDevices(userId, connectionId, deviceIds);
+        return Task.CompletedTask;
     }
 
     public async Task<RemoteSession> CreateSessionAsync(SessionParticipant source, Guid targetDeviceId,
@@ -53,14 +67,16 @@ public sealed class RedisSignalingState : ISignalingState
     {
         var result = await ExecuteAsync(SignalingRedisScripts.CreateSession, new
         {
-            id = Guid.NewGuid(), source, targetDeviceId, pendingTimeout = (long)pendingTimeout.TotalMilliseconds
+            id = Guid.NewGuid(), source, targetDeviceId, pendingTimeout = (long)pendingTimeout.TotalMilliseconds,
+            requestLimit = _options.ConnectionRequestsPerDevicePerMinute
         }, cancellationToken);
         return result.Session!.ToDomain();
     }
 
     public async Task<RemoteSession> RespondAsync(Guid sessionId, string connectionId, bool accepted, CancellationToken cancellationToken)
     {
-        var result = await ExecuteAsync(SignalingRedisScripts.RespondToRequest, new { id = sessionId, connectionId, accepted }, cancellationToken);
+        var result = await ExecuteAsync(SignalingRedisScripts.RespondToRequest,
+            new { id = sessionId, connectionId, accepted, rejectionCooldown = (long)_options.RejectionCooldown.TotalMilliseconds }, cancellationToken);
         return result.Session!.ToDomain();
     }
 
@@ -117,9 +133,10 @@ public sealed class RedisSignalingState : ISignalingState
         return result.Availability!;
     }
 
-    public async Task UpdateDeviceStatusAsync(Guid deviceId, bool isOnline, long statusVersion, CancellationToken cancellationToken)
+    public async Task UpdateDeviceStatusAsync(Guid deviceId, bool isOnline, long statusVersion, long agentVersion, bool isAgentEnabled, CancellationToken cancellationToken)
     {
-        await ExecuteAsync(SignalingRedisScripts.UpdateDeviceStatus, new { deviceId, isOnline, statusVersion }, cancellationToken);
+        await ExecuteAsync(SignalingRedisScripts.UpdateDeviceStatus,
+            new { deviceId, isOnline, statusVersion, agentVersion, isAgentEnabled }, cancellationToken);
     }
 
     private async Task<RedisStateResult> ExecuteAsync(string script, object input, CancellationToken cancellationToken)

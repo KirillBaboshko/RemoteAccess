@@ -6,7 +6,7 @@ COPY src/Contracts/RemoteAccess.Contracts.Notification/ src/Contracts/RemoteAcce
 COPY src/Notification/ src/Notification/
 RUN dotnet publish src/Notification/RemoteAccess.Notification.Worker/RemoteAccess.Notification.Worker.csproj -c Release -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "RemoteAccess.Notification.Worker.dll"]

@@ -1,4 +1,5 @@
 using MediatR;
+using RemoteAccess.Signaling.Application.Features.Devices.Commands;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RemoteAccess.Common.Extensions;
@@ -44,8 +45,11 @@ public sealed class SignalingHub : Hub<ISignalingClient>
         }
     }
 
-    public async Task RegisterHost(Guid deviceId) =>
-        await _sender.Send(new RegisterHostCommand(GetCaller(), deviceId), Context.ConnectionAborted);
+    public async Task RegisterHost(Guid deviceId, string deviceKey) =>
+        await _sender.Send(new RegisterHostCommand(GetCaller(), deviceId, deviceKey), Context.ConnectionAborted);
+
+    public async Task WatchDevices(Guid[] deviceIds) =>
+        await _sender.Send(new WatchDevicesCommand(GetCaller(), deviceIds), Context.ConnectionAborted);
 
     public Task<IceConfigurationModel> GetIceConfiguration() =>
         _sender.Send(new GetIceConfigurationQuery(GetCaller()), Context.ConnectionAborted);

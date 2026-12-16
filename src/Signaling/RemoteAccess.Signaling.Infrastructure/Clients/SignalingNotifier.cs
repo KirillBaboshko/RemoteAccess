@@ -42,5 +42,7 @@ public sealed class SignalingNotifier<THub> : ISignalingNotifier where THub : Hu
         _hub.Clients.Client(connectionId).IceCandidateReceived(candidate);
 
     public Task DeviceAvailabilityChanged(DeviceAvailabilityChangedMessage change) =>
-        _hub.Clients.Clients(_local.Snapshot()).DeviceAvailabilityChanged(change);
+        Task.WhenAll(_local.AvailabilityRecipients(change.DeviceIds).Select(recipient =>
+            _hub.Clients.Client(recipient.ConnectionId).DeviceAvailabilityChanged(
+                new DeviceAvailabilityChangedMessage(recipient.DeviceIds, change.Revision))));
 }

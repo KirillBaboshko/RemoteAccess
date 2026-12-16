@@ -35,7 +35,7 @@ public class DevicesDataProvider : IDeviceDataProvider
         return await AddAvailability(_mapper.Map<List<DeviceModel>>(devices), cancellationToken);
     }
 
-    public async Task<List<DeviceModel>> SearchDevices(Guid deviceId, int page, int pageSize, CancellationToken cancellationToken)
+    public async Task<List<DeviceLookupModel>> SearchDevices(Guid deviceId, int page, int pageSize, CancellationToken cancellationToken)
     {
         var id = new DeviceId(deviceId);
         var devices = await _devices
@@ -46,7 +46,8 @@ public class DevicesDataProvider : IDeviceDataProvider
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        return await AddAvailability(_mapper.Map<List<DeviceModel>>(devices), cancellationToken);
+        var available = await AddAvailability(_mapper.Map<List<DeviceModel>>(devices), cancellationToken);
+        return available.Select(device => new DeviceLookupModel(device.Id, device.Name, device.Status)).ToList();
     }
 
     public async Task<DeviceAccessModel?> GetDeviceAccess(Guid deviceId, Guid userId, CancellationToken cancellationToken)
@@ -54,7 +55,17 @@ public class DevicesDataProvider : IDeviceDataProvider
         var id = new DeviceId(deviceId);
         var device = await _devices.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
         return device is null ? null : new DeviceAccessModel(device.OwnerId.Value == userId, device.Name,
-            device.Status == DeviceStatus.Online, device.StatusVersion);
+            device.Status == DeviceStatus.Online, device.StatusVersion, device.AgentVersion, device.IsAgentEnabled);
+    }
+
+    public async Task<DeviceAgentModel?> GetDeviceAgent(Guid deviceId, Guid userId, CancellationToken cancellationToken)
+    {
+        var id = new DeviceId(deviceId);
+        var agent = await _devices.AsNoTracking()
+            .Where(device => device.Id == id && EF.Property<Guid>(device, "_ownerId") == userId)
+            .Select(device => new { device.Id, device.RegistrationId, device.AgentVersion, Enabled = device.AgentKeyHash != null })
+            .SingleOrDefaultAsync(cancellationToken);
+        return agent is null ? null : new DeviceAgentModel(agent.Id.Value, agent.RegistrationId, agent.AgentVersion, agent.Enabled);
     }
 
     private async Task<List<DeviceModel>> AddAvailability(List<DeviceModel> devices, CancellationToken cancellationToken)

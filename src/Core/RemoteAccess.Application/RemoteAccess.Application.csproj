@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<ItemGroup>
 		<ProjectReference Include="..\RemoteAccess.Domain\RemoteAccess.Domain.csproj" />
@@ -101,6 +101,43 @@
     </Compile>
     <Compile Update="Features/Users/Queries/UserProfileQueryValidator.cs">
       <DependentUpon>UserProfileQuery.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features/Devices/Queries/AuthenticateDeviceAgentQuery.cs">
+      <DependentUpon>AuthenticateDeviceAgentHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Queries/AuthenticateDeviceAgentQueryValidator.cs">
+      <DependentUpon>AuthenticateDeviceAgentQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/RevokeDeviceAgentCommand.cs">
+      <DependentUpon>RevokeDeviceAgentHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/RevokeDeviceAgentCommandValidator.cs">
+      <DependentUpon>RevokeDeviceAgentCommand.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features/Devices/Models/DeviceAgentCredentialsRequestValidator.cs">
+      <DependentUpon>DeviceAgentCredentialsRequest.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/UpdateDeviceAgentCommand.cs">
+      <DependentUpon>UpdateDeviceAgentHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/UpdateDeviceAgentCommandValidator.cs">
+      <DependentUpon>UpdateDeviceAgentCommand.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Queries/DeviceAgentQuery.cs">
+      <DependentUpon>GetDeviceAgentHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Queries/DeviceAgentQueryValidator.cs">
+      <DependentUpon>DeviceAgentQuery.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/SetDeviceStatusCommand.cs">
+      <DependentUpon>SetDeviceStatusHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/SetDeviceStatusCommandValidator.cs">
+      <DependentUpon>SetDeviceStatusCommand.cs</DependentUpon>
     </Compile>
   </ItemGroup>
 </Project>

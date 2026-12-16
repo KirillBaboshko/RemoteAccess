@@ -16,6 +16,10 @@ public class DevicesRepository : RepositoryBase<Device, DeviceId, Guid>, IDevice
     {
     }
 
+    public Task<Device?> GetByRegistrationId(Guid ownerId, Guid registrationId, CancellationToken cancellationToken) =>
+        Query.FirstOrDefaultAsync(device => EF.Property<Guid>(device, "_ownerId") == ownerId
+            && device.RegistrationId == registrationId, cancellationToken);
+
     /// <summary>
     /// Создание устройства
     /// </summary>

@@ -6,7 +6,7 @@ public sealed record SessionHistoryModel(
     Guid SessionId,
     Guid SourceUserId,
     Guid TargetUserId,
-    Guid SourceDeviceId,
+    Guid? SourceDeviceId,
     Guid TargetDeviceId,
     [property: JsonConverter(typeof(JsonStringEnumConverter<SessionHistoryState>))] SessionHistoryState State,
     string? EndReason,

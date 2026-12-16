@@ -7,6 +7,7 @@ public sealed class SearchDevicesQueryValidator : AbstractValidator<SearchDevice
 {
     public SearchDevicesQueryValidator()
     {
+        RuleFor(x => x.UserId).NotEmpty().WithMessage(ValidationErrorMessages.UserIdRequired);
         RuleFor(x => x.Page).GreaterThan(0).WithMessage(ValidationErrorMessages.SearchPageInvalid)
             .Must((query, page) => ((long)page - 1) * query.PageSize <= int.MaxValue)
             .WithMessage(ValidationErrorMessages.SearchPageInvalid);

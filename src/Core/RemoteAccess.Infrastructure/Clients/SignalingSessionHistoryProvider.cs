@@ -112,7 +112,7 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
 
     private static SessionHistoryModel ToModel(SessionHistoryItem item) => new(
         Guid.Parse(item.SessionId), Guid.Parse(item.SourceUserId), Guid.Parse(item.TargetUserId),
-        Guid.Parse(item.SourceDeviceId), Guid.Parse(item.TargetDeviceId),
+        item.HasSourceDeviceId ? Guid.Parse(item.SourceDeviceId) : null, Guid.Parse(item.TargetDeviceId),
         item.State switch
         {
             HistoryState.Rejected => SessionHistoryState.Rejected,

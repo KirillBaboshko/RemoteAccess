@@ -1,20 +1,16 @@
 using FluentValidation;
 using RemoteAccess.Signaling.Application.Models;
-using RemoteAccess.Signaling.Clients.Devices;
 using RemoteAccess.Signaling.Domain.Exceptions;
 
 namespace RemoteAccess.Signaling.Application.Features.Hosts.Commands;
 
 public sealed class RegisterHostCommandValidator : AbstractValidator<RegisterHostCommand>
 {
-    public RegisterHostCommandValidator(IDeviceAccessProvider devices)
+    public RegisterHostCommandValidator()
     {
         RuleFor(x => x.Caller).NotNull().WithMessage(ValidationErrorMessages.CallerRequired)
             .SetValidator(SignalingCallerValidator.Default);
-        RuleFor(x => x.DeviceId).NotEmpty().WithMessage(ValidationErrorMessages.DeviceRequired)
-            .MustAsync(async (command, id, cancellationToken) =>
-                (await devices.GetAccess(id, command.Caller.AccessToken, cancellationToken))?.IsOwner == true)
-            .WithMessage(ValidationErrorMessages.OwnerRequired)
-            .When(x => x.Caller is not null);
+        RuleFor(x => x.DeviceId).NotEmpty().WithMessage(ValidationErrorMessages.DeviceRequired);
+        RuleFor(x => x.DeviceKey).Must(Common.Security.DeviceKey.IsValid).WithMessage(ValidationErrorMessages.DeviceAgentRejected);
     }
 }

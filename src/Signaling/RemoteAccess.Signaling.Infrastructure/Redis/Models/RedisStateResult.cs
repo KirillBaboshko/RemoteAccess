@@ -6,13 +6,16 @@ using ValidationErrorMessages = RemoteAccess.Signaling.Domain.Exceptions.Validat
 namespace RemoteAccess.Signaling.Infrastructure.Redis.Models;
 
 public sealed record RedisStateResult(string? Error, RedisSessionRecord? Session, RedisSessionRecord[]? Sessions,
-    DeviceAvailability[]? Availability = null)
+    DeviceAvailability[]? Availability = null, Guid? DeviceId = null)
 {
     public void EnsureSuccess()
     {
         if (Error is null) return;
         var (message, kind, code) = Error switch
         {
+            "DeviceAgentRejected" => (ValidationErrorMessages.DeviceAgentRejected, ErrorKind.Forbidden, "device_agent_rejected"),
+            "ConnectionCooldown" => (ValidationErrorMessages.ConnectionCooldown, ErrorKind.RateLimited, "connection_cooldown"),
+            "ConnectionRateLimited" => (ValidationErrorMessages.ConnectionRateLimited, ErrorKind.RateLimited, "connection_rate_limited"),
             "ConnectionRequired" => (ValidationErrorMessages.ConnectionRequired, ErrorKind.Conflict, "connection_required"),
             "ConnectionAlreadyRegistered" => (ValidationErrorMessages.ConnectionAlreadyRegistered, ErrorKind.Conflict, "connection_already_registered"),
             "HostAlreadyRegistered" => (ValidationErrorMessages.HostAlreadyRegistered, ErrorKind.Conflict, "host_already_registered"),
