@@ -7,4 +7,8 @@
     <Configurations>Debug;Release;Core</Configurations>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Email/Templates/*.html" />
+  </ItemGroup>
+
 </Project>

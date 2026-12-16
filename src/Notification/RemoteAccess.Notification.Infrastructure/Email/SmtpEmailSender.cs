@@ -1,10 +1,11 @@
 using System.Net;
 using System.Net.Mail;
+using System.Text;
 using RemoteAccess.Notification.Application.Email;
 
 namespace RemoteAccess.Notification.Infrastructure.Email;
 
-public sealed class SmtpEmailSender(SmtpSettings settings) : IEmailSender
+public sealed class SmtpEmailSender(SmtpSettings settings, EmailCodeOptions options) : IEmailSender
 {
     public async Task SendCode(string email, string code, CancellationToken ct)
     {
@@ -13,9 +14,13 @@ public sealed class SmtpEmailSender(SmtpSettings settings) : IEmailSender
             client.Credentials = new NetworkCredential(settings.Username, settings.Password);
         using var message = new MailMessage(new MailAddress(settings.From, settings.FromName), new MailAddress(email))
         {
-            Subject = "Подтверждение почты RemoteAccess",
-            Body = $"Ваш код подтверждения: {code}. Если вы не регистрировались в RemoteAccess, проигнорируйте это письмо."
+            Subject = "ЛИНИЯ — подтверждение почты",
+            SubjectEncoding = Encoding.UTF8,
+            BodyEncoding = Encoding.UTF8,
+            Body = EmailConfirmationTemplate.CreateText(code, options.LifetimeSeconds)
         };
+        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(
+            EmailConfirmationTemplate.CreateHtml(code, options.LifetimeSeconds), Encoding.UTF8, "text/html"));
         await client.SendMailAsync(message, ct);
     }
 }
