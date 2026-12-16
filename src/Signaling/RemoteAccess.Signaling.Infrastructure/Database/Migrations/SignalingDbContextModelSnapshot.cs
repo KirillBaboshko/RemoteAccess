@@ -57,7 +57,7 @@ namespace RemoteAccess.Signaling.Infrastructure.Database.Migrations
                     b.Property<int>("SourceConnectionState")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("SourceDeviceId")
+                    b.Property<Guid?>("SourceDeviceId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("SourceUserId")

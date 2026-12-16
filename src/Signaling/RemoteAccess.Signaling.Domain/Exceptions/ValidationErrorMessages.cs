@@ -2,6 +2,10 @@ namespace RemoteAccess.Signaling.Domain.Exceptions;
 
 public static class ValidationErrorMessages
 {
+    public const string DeviceAgentRejected = "Учётные данные агента недействительны или отозваны";
+    public const string ConnectionRateLimited = "Слишком много запросов подключения, попробуйте позже";
+    public const string ConnectionCooldown = "После отказа подождите перед повторным запросом подключения";
+    public const string DeviceSubscriptionInvalid = "Укажите не более 100 различных полных идентификаторов устройств";
     public const string EventRequired = "Требуется идентификатор события";
     public const string DeviceStatusVersionInvalid = "Версия статуса устройства должна быть больше нуля";
     public const string UserRequired = "Не удалось определить пользователя";

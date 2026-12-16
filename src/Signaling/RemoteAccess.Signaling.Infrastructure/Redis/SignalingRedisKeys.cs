@@ -21,6 +21,8 @@ public static class SignalingRedisKeys
     public const string SessionStreamReaderLeases = "session-stream-reader-leases";
     public const string OfflineDevices = "offline-device:";
     public const string DeviceStatuses = "device-status:";
+    public const string RejectionCooldowns = "rejection-cooldown:";
+    public const string ConnectionRequestRates = "connection-request-rate:";
     public const string Backplane = "backplane";
 
     public static IReadOnlyList<string> SessionStreamKeys { get; } =
@@ -28,5 +30,6 @@ public static class SignalingRedisKeys
 
     public static IReadOnlyList<string> StateKeys { get; } =
         [Connections, Hosts, Sessions, BusyDevices, ConnectionSessions, Deadlines, SessionEvents,
-            AvailabilityEvents, HostDeadlines, ClosedConnections, SessionEventPositions, OfflineDevices, DeviceStatuses];
+            AvailabilityEvents, HostDeadlines, ClosedConnections, SessionEventPositions, OfflineDevices, DeviceStatuses,
+            RejectionCooldowns, ConnectionRequestRates];
 }

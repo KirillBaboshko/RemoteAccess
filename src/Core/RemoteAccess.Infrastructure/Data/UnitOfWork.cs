@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using RemoteAccess.Domain.Services.Email;
 using RemoteAccess.Infrastructure.Database;
+using RemoteAccess.Domain.Repositories;
 
 namespace RemoteAccess.Infrastructure.Data;
 
@@ -18,6 +19,12 @@ public class UnitOfWork : Common.EntityFrameworkCore.Data.UnitOfWork
         try
         {
             return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Devices_OwnerId_RegistrationId" })
+        {
+            foreach (var entry in error.Entries) entry.State = EntityState.Detached;
+            throw new DeviceRegistrationAlreadyExistsException();
         }
         catch (DbUpdateException error) when (error.InnerException is PostgresException
             { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_Users_Email" })

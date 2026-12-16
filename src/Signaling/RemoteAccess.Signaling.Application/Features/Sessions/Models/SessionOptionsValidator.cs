@@ -7,6 +7,9 @@ public sealed class SessionOptionsValidator : AbstractValidator<SessionOptions>
 {
     public SessionOptionsValidator()
     {
+        RuleFor(x => x.ConnectionRequestsPerUserPerMinute).GreaterThan(0).WithMessage(Common.Security.ValidationErrorMessages.RequestLimitsInvalid);
+        RuleFor(x => x.ConnectionRequestsPerDevicePerMinute).GreaterThan(0).WithMessage(Common.Security.ValidationErrorMessages.RequestLimitsInvalid);
+        RuleFor(x => x.RejectionCooldown).GreaterThanOrEqualTo(TimeSpan.FromMilliseconds(1)).WithMessage(Common.Security.ValidationErrorMessages.RequestLimitsInvalid);
         RuleFor(x => x.PendingTimeout).GreaterThan(TimeSpan.Zero).WithMessage(ValidationErrorMessages.PendingTimeoutInvalid);
         RuleFor(x => x.NegotiationTimeout).GreaterThan(TimeSpan.Zero).WithMessage(ValidationErrorMessages.NegotiationTimeoutInvalid);
         RuleFor(x => x.ConnectionTimeout).GreaterThan(TimeSpan.Zero).WithMessage(ValidationErrorMessages.ConnectionTimeoutInvalid);

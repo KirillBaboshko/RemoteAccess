@@ -1,6 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../../Common/RemoteAccess.Common.Redis/RemoteAccess.Common.Redis.csproj" />
     <ProjectReference Include="..\RemoteAccess.Domain\RemoteAccess.Domain.csproj" />
     <ProjectReference Include="..\RemoteAccess.Data\RemoteAccess.Data.csproj" />
     <ProjectReference Include="..\..\Common\RemoteAccess.Common\RemoteAccess.Common.csproj" />
@@ -16,6 +17,7 @@
     <PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.5.8" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -35,6 +37,16 @@
     </Compile>
     <Compile Update="Database/Migrations/20261208102710_DeviceStatusOutbox.Designer.cs">
       <DependentUpon>20261208102710_DeviceStatusOutbox.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Database/Migrations/20261213163342_DeviceAgentCredentials.Designer.cs">
+      <DependentUpon>20261213163342_DeviceAgentCredentials.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Database/Migrations/20261215132242_DomainUser.Designer.cs">
+      <DependentUpon>20261215132242_DomainUser.cs</DependentUpon>
     </Compile>
   </ItemGroup>
 </Project>

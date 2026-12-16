@@ -5,4 +5,5 @@ public static class DeviceStatusQueues
     public const string Changed = "signaling.device-status";
 }
 
-public sealed record DeviceStatusChanged(Guid EventId, Guid DeviceId, long StatusVersion, bool IsOnline);
+public sealed record DeviceStatusChanged(Guid EventId, Guid DeviceId, long StatusVersion, bool IsOnline,
+    long AgentVersion, bool IsAgentEnabled);

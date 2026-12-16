@@ -32,6 +32,10 @@ public class Device : Entity<DeviceId, Guid>
     /// </summary>
     public DeviceStatus Status { get; private set; }
     public long StatusVersion { get; private set; }
+    public Guid? RegistrationId { get; private set; }
+    public byte[]? AgentKeyHash { get; private set; }
+    public long AgentVersion { get; private set; }
+    public bool IsAgentEnabled => AgentKeyHash is not null;
 
     /// <summary>
     /// Можно ли подключиться к устройству
@@ -56,6 +60,47 @@ public class Device : Entity<DeviceId, Guid>
         PlatformType = platformType;
         Status = DeviceStatus.Offline;
         CreatedAt = DateTime.UtcNow;
+    }
+
+    public Device(UserId ownerId, string name, PlatformType platformType, Guid registrationId, byte[] agentKeyHash)
+        : this(ownerId, name, platformType)
+    {
+        RegistrationId = registrationId;
+        AgentKeyHash = agentKeyHash.ToArray();
+        AgentVersion = 1;
+    }
+
+    public void RevokeAgent()
+    {
+        if (!IsAgentEnabled) return;
+        AgentKeyHash = null;
+        AgentVersion++;
+        Status = DeviceStatus.Offline;
+        StatusVersion++;
+        MarkAsUpdated();
+    }
+
+    public void UpdateAgentCredentials(Guid registrationId, byte[] keyHash)
+    {
+        if (RegistrationId.HasValue && RegistrationId != registrationId)
+            throw new ApplicationErrorException(ErrorKind.Conflict, ValidationErrorMessages.DeviceRegistrationImmutable,
+                "device_registration_immutable");
+        RegistrationId = registrationId;
+        AgentKeyHash = keyHash.ToArray();
+        AgentVersion++;
+        Status = DeviceStatus.Offline;
+        StatusVersion++;
+        MarkAsUpdated();
+    }
+
+    public void SetStatus(DeviceStatus status)
+    {
+        if (status is not (DeviceStatus.Online or DeviceStatus.Offline))
+            throw new ApplicationErrorException(ErrorKind.Validation, ValidationErrorMessages.DeviceStatusInvalid);
+        if (Status == status) return;
+        Status = status;
+        StatusVersion++;
+        MarkAsUpdated();
     }
 
     /// <summary>

@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
             return ConnectionMultiplexer.Connect(options);
         });
         services.AddSingleton<IRedisClient, RedisClient>();
+        services.AddSingleton<Common.Security.IRequestLimiter, RedisRequestLimiter>();
         return services;
     }
 }

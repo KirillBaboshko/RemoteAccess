@@ -31,7 +31,6 @@ public class UsersRepository : IUsersRepository
     public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         return await _context.Users
-            .Include(u => u.Devices) 
             .FirstOrDefaultAsync(u => u.Email == email.ToLowerInvariant(), cancellationToken);
     }
 
@@ -41,7 +40,6 @@ public class UsersRepository : IUsersRepository
     public async Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _context.Users
-            .Include(u => u.Devices)
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 

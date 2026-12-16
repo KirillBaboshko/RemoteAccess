@@ -1,5 +1,5 @@
 using MediatR;
-using Microsoft.AspNetCore.Identity;
+using RemoteAccess.Domain.Services.Passwords;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Common.Errors;
 using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
@@ -18,11 +18,11 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
     private readonly ITokenIssuer _tokenIssuer;
     private readonly IMapper _mapper;
 
-    private readonly IPasswordHasher<User> _hasher;
+    private readonly IPasswordHashProvider _hasher;
     private readonly IUnitOfWork _unitOfWork;
 
     public LoginUserHandler(IUsersRepository usersRepository, ITokenIssuer tokenIssuer, IMapper mapper,
-        IPasswordHasher<User> hasher, IUnitOfWork unitOfWork)
+        IPasswordHashProvider hasher, IUnitOfWork unitOfWork)
     {
         _usersRepository = usersRepository;
         _tokenIssuer = tokenIssuer;
@@ -35,14 +35,14 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
     {
         var user = await _usersRepository.GetByEmailAsync(request.DataInfo.Login, cancellationToken);
         var password = request.DataInfo.Password;
-        var result = user?.VerifyPassword(_hasher, password) ?? PasswordVerificationResult.Failed;
-        if (user is null || result == PasswordVerificationResult.Failed)
+        var result = user is null ? PasswordVerificationOutcome.Failed : _hasher.Verify(password, user.PasswordHash, user.PasswordSalt);
+        if (user is null || result == PasswordVerificationOutcome.Failed)
             throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.InvalidCredentials,
                 "invalid_credentials");
 
-        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        if (result == PasswordVerificationOutcome.SuccessRehashNeeded)
         {
-            user.SetPassword(_hasher, password);
+            user.SetPasswordHash(_hasher.Hash(password));
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 

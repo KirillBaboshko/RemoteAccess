@@ -7,7 +7,7 @@ public sealed class SessionHistoryModel
     public Guid SessionId { get; init; }
     public Guid SourceUserId { get; init; }
     public Guid TargetUserId { get; init; }
-    public Guid SourceDeviceId { get; init; }
+    public Guid? SourceDeviceId { get; init; }
     public Guid TargetDeviceId { get; init; }
     public SessionState State { get; init; }
     public SessionEndReason? EndReason { get; init; }

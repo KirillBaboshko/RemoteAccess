@@ -8,6 +8,8 @@ using RemoteAccess.Signaling.Domain.Models.Sessions;
 using RemoteAccess.Signaling.Domain.Repositories;
 using RemoteAccess.Signaling.Application.Features.Sessions.Models;
 using ErrorKind = RemoteAccess.Common.Errors.ErrorKind;
+using RemoteAccess.Common.Security;
+using ValidationErrorMessages = RemoteAccess.Signaling.Domain.Exceptions.ValidationErrorMessages;
 
 namespace RemoteAccess.Signaling.Application.Features.Sessions.Commands;
 
@@ -17,24 +19,34 @@ public sealed class RequestConnectionHandler : IRequestHandler<RequestConnection
     private readonly IMapper _mapper;
     private readonly SessionOptions _options;
     private readonly IDeviceAccessProvider _devices;
+    private readonly IRequestLimiter _limiter;
 
     public RequestConnectionHandler(ISignalingState state, IDeviceAccessProvider devices, IMapper mapper,
-        IOptions<SessionOptions> options)
+        IOptions<SessionOptions> options, IRequestLimiter limiter)
     {
         _state = state;
         _mapper = mapper;
         _options = options.Value;
         _devices = devices;
+        _limiter = limiter;
     }
 
     public async Task<SessionModel> Handle(RequestConnectionCommand request, CancellationToken cancellationToken)
     {
+        await _limiter.EnsureAllowedAsync($"connection-user:{request.Caller.UserId:D}", _options.ConnectionRequestsPerUserPerMinute,
+            TimeSpan.FromMinutes(1), cancellationToken);
         var token = request.Caller.AccessToken;
-        var sourceAccess = await _devices.GetAccess(request.Request.SourceDeviceId, token, cancellationToken);
-        if (sourceAccess?.IsOwner != true)
-            throw new SignalingException(ValidationErrorMessages.OwnerRequired, ErrorKind.Forbidden, "device_owner_required");
-        if (!sourceAccess.IsOnline)
-            throw new SignalingException(ValidationErrorMessages.DeviceOffline, code: "device_offline");
+        var sourceDeviceId = await _state.GetHostDeviceIdAsync(request.Caller.UserId, request.Caller.ConnectionId, cancellationToken);
+        if (sourceDeviceId.HasValue)
+        {
+            var sourceAccess = await _devices.GetAccess(sourceDeviceId.Value, token, cancellationToken);
+            if (sourceAccess?.IsOwner != true)
+                throw new SignalingException(ValidationErrorMessages.OwnerRequired, ErrorKind.Forbidden, "device_owner_required");
+            await _state.UpdateDeviceStatusAsync(sourceDeviceId.Value, sourceAccess.IsOnline, sourceAccess.StatusVersion,
+                sourceAccess.AgentVersion, sourceAccess.IsAgentEnabled, cancellationToken);
+            if (!sourceAccess.IsOnline)
+                throw new SignalingException(ValidationErrorMessages.DeviceOffline, code: "device_offline");
+        }
 
         var targetAccess = await _devices.GetAccess(request.Request.TargetDeviceId, token, cancellationToken);
         if (targetAccess is null)
@@ -42,9 +54,9 @@ public sealed class RequestConnectionHandler : IRequestHandler<RequestConnection
         if (!targetAccess.IsOnline)
             throw new SignalingException(ValidationErrorMessages.DeviceOffline, code: "device_offline");
 
-        await _state.UpdateDeviceStatusAsync(request.Request.SourceDeviceId, sourceAccess.IsOnline, sourceAccess.StatusVersion, cancellationToken);
-        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, targetAccess.StatusVersion, cancellationToken);
-        var source = new SessionParticipant(request.Caller.UserId, request.Request.SourceDeviceId, request.Caller.ConnectionId);
+        await _state.UpdateDeviceStatusAsync(request.Request.TargetDeviceId, targetAccess.IsOnline, targetAccess.StatusVersion,
+            targetAccess.AgentVersion, targetAccess.IsAgentEnabled, cancellationToken);
+        var source = new SessionParticipant(request.Caller.UserId, sourceDeviceId, request.Caller.ConnectionId);
         var session = await _state.CreateSessionAsync(source, request.Request.TargetDeviceId, _options.PendingTimeout, cancellationToken);
         return _mapper.Map<SessionModel>(session);
     }

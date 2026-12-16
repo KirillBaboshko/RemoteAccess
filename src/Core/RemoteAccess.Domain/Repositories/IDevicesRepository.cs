@@ -7,6 +7,7 @@ namespace RemoteAccess.Domain.Repositories;
 /// </summary>
 public interface IDevicesRepository
 {
+    Task<Device?> GetByRegistrationId(Guid ownerId, Guid registrationId, CancellationToken cancellationToken);
     /// <summary>
     /// Создание устройства
     /// </summary>
@@ -44,3 +45,5 @@ public interface IDevicesRepository
     /// <returns>True если существует</returns>
     Task<bool> ExistsAsync(DeviceId id, CancellationToken cancellationToken);
 }
+
+public sealed class DeviceRegistrationAlreadyExistsException : Exception;

@@ -1,5 +1,5 @@
 using MediatR;
-using Microsoft.AspNetCore.Identity;
+using RemoteAccess.Domain.Services.Passwords;
 using RemoteAccess.Application.Features.Auth.Models;
 using RemoteAccess.Common.Data;
 using RemoteAccess.Domain.Models.Users;
@@ -9,13 +9,13 @@ using RemoteAccess.Domain.Services.Token;
 
 namespace RemoteAccess.Application.Features.Auth.Commands;
 
-public sealed class RegisterUserHandler(IUsersRepository users, IUnitOfWork unitOfWork, IPasswordHasher<User> hasher,
+public sealed class RegisterUserHandler(IUsersRepository users, IUnitOfWork unitOfWork, IPasswordHashProvider hasher,
     ITokenIssuer tokens, IEmailConfirmationClient notifications) : IRequestHandler<RegisterUserCommand, EmailConfirmationRequired>
 {
     public async Task<EmailConfirmationRequired> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
     {
         var user = new User(request.DataInfo.Login);
-        user.SetPassword(hasher, request.DataInfo.Password);
+        user.SetPasswordHash(hasher.Hash(request.DataInfo.Password));
         if (await users.ExistsByEmailAsync(user.UserEmail.Email, cancellationToken))
             throw new EmailAlreadyRegisteredException();
         await users.CreateAsync(user, cancellationToken);

@@ -2,16 +2,16 @@ using RemoteAccess.Common.Errors;
 using ValidationErrorMessages = RemoteAccess.Domain.Models.Ecxeptions.ValidationErrorMessages;
 namespace RemoteAccess.Domain.Models.Users;
 
-using Microsoft.AspNetCore.Identity;
-using System.Security.Cryptography;
-using System.Text;
 using RemoteAccess.Domain.Models.Devices;
 
 /// <summary>
 /// Пользователь
 /// </summary>
-public class User : IdentityUser<Guid>
+public class User
 {
+    public Guid Id { get; private set; }
+    public string Email { get; private set; } = string.Empty;
+    public string PasswordHash { get; private set; } = string.Empty;
     /// <summary>
     /// Strongly-typed идентификатор пользователя
     /// </summary>
@@ -68,24 +68,11 @@ public class User : IdentityUser<Guid>
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void SetPassword(IPasswordHasher<User> hasher, string password)
+    public void SetPasswordHash(string passwordHash)
     {
-        PasswordHash = hasher.HashPassword(this, password);
+        PasswordHash = passwordHash;
         PasswordSalt = string.Empty;
-    }
-
-    public PasswordVerificationResult VerifyPassword(IPasswordHasher<User> hasher, string password)
-    {
-        if (string.IsNullOrEmpty(PasswordHash)) return PasswordVerificationResult.Failed;
-        if (string.IsNullOrEmpty(PasswordSalt))
-            return hasher.VerifyHashedPassword(this, PasswordHash, password);
-
-        var candidate = SHA256.HashData(Encoding.UTF8.GetBytes(password + PasswordSalt));
-        Span<byte> stored = stackalloc byte[32];
-        return Convert.TryFromBase64String(PasswordHash, stored, out var size) && size == stored.Length
-            && CryptographicOperations.FixedTimeEquals(candidate, stored)
-            ? PasswordVerificationResult.SuccessRehashNeeded
-            : PasswordVerificationResult.Failed;
+        MarkAsUpdated();
     }
 
     /// <summary>

@@ -36,7 +36,21 @@ public sealed class DeviceAccessGrpcService : DeviceAccess.DeviceAccessBase
             IsOwner = access.IsOwner,
             Name = access.Name,
             IsOnline = access.IsOnline,
-            StatusVersion = access.StatusVersion
+            StatusVersion = access.StatusVersion,
+            AgentVersion = access.AgentVersion,
+            IsAgentEnabled = access.IsAgentEnabled
+        };
+    }
+
+    public override async Task<GetDeviceAccessResponse> AuthenticateAgent(AuthenticateDeviceAgentRequest request, ServerCallContext context)
+    {
+        await _validator.ValidateAndThrowAsync(new GetDeviceAccessRequest { DeviceId = request.DeviceId }, context.CancellationToken);
+        var access = await _sender.Send(new AuthenticateDeviceAgentQuery(Guid.Parse(request.DeviceId),
+            context.GetHttpContext().User.GetUserId(), request.DeviceKey), context.CancellationToken);
+        return new GetDeviceAccessResponse
+        {
+            IsOwner = access.IsOwner, Name = access.Name, IsOnline = access.IsOnline,
+            StatusVersion = access.StatusVersion, AgentVersion = access.AgentVersion, IsAgentEnabled = access.IsAgentEnabled
         };
     }
 }

@@ -132,4 +132,12 @@
       <DependentUpon>ApplyDeviceStatusChangedCommand.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Features/Devices/Commands/WatchDevicesCommand.cs">
+      <DependentUpon>WatchDevicesHandler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Features/Devices/Commands/WatchDevicesCommandValidator.cs">
+      <DependentUpon>WatchDevicesCommand.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
 </Project>

@@ -8,7 +8,8 @@ public sealed class ApplyDeviceStatusChangedHandler(ISignalingState state)
 {
     public async Task<Unit> Handle(ApplyDeviceStatusChangedCommand request, CancellationToken cancellationToken)
     {
-        await state.UpdateDeviceStatusAsync(request.DeviceId, request.IsOnline, request.StatusVersion, cancellationToken);
+        await state.UpdateDeviceStatusAsync(request.DeviceId, request.IsOnline, request.StatusVersion,
+            request.AgentVersion, request.IsAgentEnabled, cancellationToken);
         return Unit.Value;
     }
 }
