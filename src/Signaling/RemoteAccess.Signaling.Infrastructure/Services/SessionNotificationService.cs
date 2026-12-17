@@ -6,6 +6,7 @@ using RemoteAccess.Signaling.Application.Features.Sessions.Models;
 using RemoteAccess.Signaling.Clients.Signaling;
 using RemoteAccess.Signaling.Domain.Models.Sessions;
 using RemoteAccess.Signaling.Infrastructure.Redis;
+using RemoteAccess.Signaling.Infrastructure.Redis.Models;
 
 namespace RemoteAccess.Signaling.Infrastructure.Services;
 
@@ -48,23 +49,8 @@ public sealed class SessionNotificationService : BackgroundService
                     foreach (var entry in entries)
                     {
                         if (entry.Value is { } record)
-                        {
-                            RemoteSession session;
-                            try
-                            {
-                                session = record.ToDomain();
-                            }
-                            catch (ValidationException error)
-                            {
-                                _logger.LogError(error, "Пропущена некорректная запись сессии {EntryId}", entry.Id);
-                                Volatile.Write(ref _position, entry.Id);
-                                continue;
-                            }
-                            if (session.State == SessionState.Pending)
-                                await _notifier.IncomingRequest(session);
-                            else
-                                await _notifier.SessionUpdated(session);
-                        }
+                            await NotifySessionAsync(record, entry.Id);
+
                         Volatile.Write(ref _position, entry.Id);
                     }
                     if (entries.Count > 0)
@@ -79,15 +65,48 @@ public sealed class SessionNotificationService : BackgroundService
                 }
             }
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+        }
         finally
         {
             await heartbeatLifetime.CancelAsync();
-            try { await heartbeat; }
-            catch (OperationCanceledException) when (heartbeatLifetime.IsCancellationRequested) { }
-            try { await _stream.RemoveReaderAsync(_readerId, CancellationToken.None); }
-            catch (Exception error) { _logger.LogWarning(error, "Не удалось снять регистрацию читателя потока сессий"); }
+            try
+            {
+                await heartbeat;
+            }
+            catch (OperationCanceledException) when (heartbeatLifetime.IsCancellationRequested)
+            {
+            }
+
+            try
+            {
+                await _stream.RemoveReaderAsync(_readerId, CancellationToken.None);
+            }
+            catch (Exception error)
+            {
+                _logger.LogWarning(error, "Не удалось снять регистрацию читателя потока сессий");
+            }
         }
+    }
+
+    private async Task NotifySessionAsync(RedisSessionRecord record, string entryId)
+    {
+        RemoteSession session;
+        try
+        {
+            session = record.ToDomain();
+        }
+        catch (ValidationException error)
+        {
+            _logger.LogError(error, "Пропущена некорректная запись сессии {EntryId}", entryId);
+            return;
+        }
+
+        if (session.State == SessionState.Pending)
+            await _notifier.IncomingRequest(session);
+        else
+            await _notifier.SessionUpdated(session);
     }
 
     private async Task RenewReaderAsync(CancellationToken cancellationToken)
@@ -97,7 +116,6 @@ public sealed class SessionNotificationService : BackgroundService
         {
             try
             {
-                // Отправка уведомления может занимать время; аренда продлевается независимо от неё.
                 await _stream.AdvanceReaderAsync(_readerId, Volatile.Read(ref _position), cancellationToken);
             }
             catch (Exception error) when (error is not OperationCanceledException)

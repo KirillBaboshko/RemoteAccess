@@ -30,15 +30,18 @@ public class AppendDeviceHandler : IRequestHandler<AppendDeviceCommand, DeviceRe
 
     public async Task<DeviceRegistrationResult> Handle(AppendDeviceCommand request, CancellationToken cancellationToken)
     {
-        var ownerId = new UserId(request.DeviceInfo.OwnerId);
-        var existing = await _devicesRepository.GetByRegistrationId(ownerId.Value, request.DeviceInfo.RegistrationId, cancellationToken);
-        if (existing is not null) return RegistrationResult(existing, request.DeviceInfo);
+        var deviceInfo = request.DeviceInfo;
+        var ownerId = new UserId(deviceInfo.OwnerId);
+        var registeredDevice = await _devicesRepository.GetByRegistrationId(
+            ownerId.Value, deviceInfo.RegistrationId, cancellationToken);
+        if (registeredDevice is not null)
+            return GetExistingRegistrationResult(registeredDevice, deviceInfo);
 
         await _limiter.EnsureAllowedAsync($"device-register:{ownerId.Value:D}", _options.RegistrationsPerMinute,
             TimeSpan.FromMinutes(1), cancellationToken);
 
-        var device = new Device(ownerId, request.DeviceInfo.Name, request.DeviceInfo.PlatformType,
-            request.DeviceInfo.RegistrationId, DeviceKey.Hash(request.DeviceInfo.DeviceKey));
+        var device = new Device(ownerId, deviceInfo.Name, deviceInfo.PlatformType,
+            deviceInfo.RegistrationId, DeviceKey.Hash(deviceInfo.DeviceKey));
         await _devicesRepository.CreateDevice(device, cancellationToken);
         try
         {
@@ -46,19 +49,24 @@ public class AppendDeviceHandler : IRequestHandler<AppendDeviceCommand, DeviceRe
         }
         catch (DeviceRegistrationAlreadyExistsException)
         {
-            existing = await _devicesRepository.GetByRegistrationId(ownerId.Value, request.DeviceInfo.RegistrationId, cancellationToken);
-            if (existing is null) throw;
-            return RegistrationResult(existing, request.DeviceInfo);
+            registeredDevice = await _devicesRepository.GetByRegistrationId(
+                ownerId.Value, deviceInfo.RegistrationId, cancellationToken);
+            if (registeredDevice is null)
+                throw;
+
+            return GetExistingRegistrationResult(registeredDevice, deviceInfo);
         }
+
         return new DeviceRegistrationResult(device.Id.Value, ownerId.Value);
     }
 
-    private static DeviceRegistrationResult RegistrationResult(Device device, DeviceInfo info)
+    private static DeviceRegistrationResult GetExistingRegistrationResult(Device device, DeviceInfo deviceInfo)
     {
-        if (device.Name != info.Name || device.PlatformType != info.PlatformType
-            || !DeviceKey.Matches(info.DeviceKey, device.AgentKeyHash))
+        if (device.Name != deviceInfo.Name || device.PlatformType != deviceInfo.PlatformType
+            || !DeviceKey.Matches(deviceInfo.DeviceKey, device.AgentKeyHash))
             throw new ApplicationErrorException(ErrorKind.Conflict, ValidationErrorMessages.DeviceRegistrationConflict,
                 "device_registration_conflict");
+
         return new DeviceRegistrationResult(device.Id.Value, device.OwnerId.Value);
     }
 }

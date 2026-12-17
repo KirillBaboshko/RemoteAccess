@@ -88,8 +88,14 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
             IReadOnlyDictionary<string, string[]>? errors = null;
             if (error.Trailers.GetValueBytes(ErrorMetadata.ValidationErrors) is { } data)
             {
-                try { errors = JsonSerializer.Deserialize<Dictionary<string, string[]>>(data); }
-                catch (JsonException) { throw new SessionHistoryUnavailableException(error); }
+                try
+                {
+                    errors = JsonSerializer.Deserialize<Dictionary<string, string[]>>(data);
+                }
+                catch (JsonException)
+                {
+                    throw new SessionHistoryUnavailableException(error);
+                }
             }
             throw new ApplicationErrorException(ErrorKind.Validation, error.Status.Detail,
                 error.Trailers.GetValue(ErrorMetadata.Code), error) { Errors = errors };
@@ -111,15 +117,22 @@ public sealed class SignalingSessionHistoryProvider : ISessionHistoryProvider
     }
 
     private static SessionHistoryModel ToModel(SessionHistoryItem item) => new(
-        Guid.Parse(item.SessionId), Guid.Parse(item.SourceUserId), Guid.Parse(item.TargetUserId),
-        item.HasSourceDeviceId ? Guid.Parse(item.SourceDeviceId) : null, Guid.Parse(item.TargetDeviceId),
-        item.State switch
+        SessionId: Guid.Parse(item.SessionId),
+        SourceUserId: Guid.Parse(item.SourceUserId),
+        TargetUserId: Guid.Parse(item.TargetUserId),
+        SourceDeviceId: item.HasSourceDeviceId ? Guid.Parse(item.SourceDeviceId) : null,
+        TargetDeviceId: Guid.Parse(item.TargetDeviceId),
+        State: item.State switch
         {
             HistoryState.Rejected => SessionHistoryState.Rejected,
             HistoryState.Ended => SessionHistoryState.Ended,
             HistoryState.Expired => SessionHistoryState.Expired,
             _ => throw new SessionHistoryUnavailableException(new InvalidDataException(ValidationErrorMessages.HistoryStateInvalid))
         },
-        item.HasEndReason ? item.EndReason : null, item.CreatedAt.ToDateTime(), item.AcceptedAt?.ToDateTime(),
-        item.ConnectedAt?.ToDateTime(), item.EndedAt?.ToDateTime(), item.HasDurationSeconds ? item.DurationSeconds : null);
+        EndReason: item.HasEndReason ? item.EndReason : null,
+        CreatedAt: item.CreatedAt.ToDateTime(),
+        AcceptedAt: item.AcceptedAt?.ToDateTime(),
+        ConnectedAt: item.ConnectedAt?.ToDateTime(),
+        EndedAt: item.EndedAt?.ToDateTime(),
+        DurationSeconds: item.HasDurationSeconds ? item.DurationSeconds : null);
 }

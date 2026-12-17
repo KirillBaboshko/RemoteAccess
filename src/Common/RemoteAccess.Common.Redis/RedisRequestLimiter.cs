@@ -7,14 +7,7 @@ namespace RemoteAccess.Common.Redis;
 
 public sealed class RedisRequestLimiter(IRedisClient redis) : IRequestLimiter
 {
-    private const string Acquire = """
-        local input = cjson.decode(ARGV[1])
-        local count = tonumber(redis.call('GET', KEYS[1]) or '0')
-        if count >= input.limit then return 'false' end
-        count = redis.call('INCR', KEYS[1])
-        if count == 1 then redis.call('PEXPIRE', KEYS[1], input.window) end
-        return 'true'
-        """;
+    private static readonly string AcquireScript = Read("AcquireRequestLimit");
 
     public async Task EnsureAllowedAsync(string key, int limit, TimeSpan window, CancellationToken cancellationToken)
     {
@@ -22,7 +15,7 @@ public sealed class RedisRequestLimiter(IRedisClient redis) : IRequestLimiter
         ArgumentOutOfRangeException.ThrowIfLessThan(window, TimeSpan.FromMilliseconds(1));
         try
         {
-            if (!await redis.ExecuteScriptAsync<bool>(Acquire, ["request-limit:" + key], [],
+            if (!await redis.ExecuteScriptAsync<bool>(AcquireScript, ["request-limit:" + key], [],
                 new { limit, window = (long)window.TotalMilliseconds }, cancellationToken))
                 throw new ApplicationErrorException(ErrorKind.RateLimited, SecurityMessages.RequestRateLimited, "request_rate_limited");
         }
@@ -31,5 +24,14 @@ public sealed class RedisRequestLimiter(IRedisClient redis) : IRequestLimiter
             throw new ApplicationErrorException(ErrorKind.Unavailable, SecurityMessages.RequestLimiterUnavailable,
                 "request_limiter_unavailable", error);
         }
+    }
+
+    private static string Read(string name)
+    {
+        var type = typeof(RedisRequestLimiter);
+        using var resource = type.Assembly.GetManifestResourceStream($"{type.Namespace}.Scripts.{name}.lua")
+            ?? throw new InvalidOperationException(string.Format(ValidationErrorMessages.RedisScriptMissing, name));
+        using var reader = new StreamReader(resource);
+        return reader.ReadToEnd();
     }
 }

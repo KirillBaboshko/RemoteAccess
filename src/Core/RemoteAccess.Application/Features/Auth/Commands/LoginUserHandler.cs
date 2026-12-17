@@ -35,12 +35,15 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
     {
         var user = await _usersRepository.GetByEmailAsync(request.DataInfo.Login, cancellationToken);
         var password = request.DataInfo.Password;
-        var result = user is null ? PasswordVerificationOutcome.Failed : _hasher.Verify(password, user.PasswordHash, user.PasswordSalt);
-        if (user is null || result == PasswordVerificationOutcome.Failed)
+        var passwordVerification = user is null
+            ? PasswordVerificationOutcome.Failed
+            : _hasher.Verify(password, user.PasswordHash, user.PasswordSalt);
+
+        if (user is null || passwordVerification == PasswordVerificationOutcome.Failed)
             throw new ApplicationErrorException(ErrorKind.Unauthorized, ValidationErrorMessages.InvalidCredentials,
                 "invalid_credentials");
 
-        if (result == PasswordVerificationOutcome.SuccessRehashNeeded)
+        if (passwordVerification == PasswordVerificationOutcome.SuccessRehashNeeded)
         {
             user.SetPasswordHash(_hasher.Hash(password));
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -50,9 +53,8 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginResult>
             return new EmailConfirmationRequired(_tokenIssuer.CreateConfirmationToken(user), false);
 
         var token = _tokenIssuer.CreateAccessToken(user);
+        var userModel = _mapper.Map<UserShortModel>(user);
 
-        var model = _mapper.Map<UserShortModel>(user);
-
-        return new AuthResult(model, token);
+        return new AuthResult(userModel, token);
     }
 }

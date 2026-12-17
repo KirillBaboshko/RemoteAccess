@@ -9,6 +9,8 @@ public sealed class RedisEmailCodeStore(IRedisClient redis, EmailCodeOptions opt
     private static readonly string ReserveScript = Read("Reserve");
     private static readonly string VerifyScript = Read("Verify");
     private static readonly string BeginDeliveryScript = Read("BeginDelivery");
+    private static readonly string MarkDeliveredScript = Read("MarkDelivered");
+    private static readonly string ReleaseDeliveryScript = Read("ReleaseDelivery");
 
     public Task<bool> Reserve(IssueEmailCode message, string digest, CancellationToken ct) =>
         redis.ExecuteScriptAsync<bool>(ReserveScript,
@@ -27,20 +29,12 @@ public sealed class RedisEmailCodeStore(IRedisClient redis, EmailCodeOptions opt
     }
 
     public Task MarkDelivered(DeliverEmailCode message, Guid deliveryId, CancellationToken ct) =>
-        redis.ExecuteScriptAsync<bool>("""
-            if redis.call('GET', KEYS[2]) == ARGV[2] then
-                if redis.call('HGET', KEYS[1], 'operation') == ARGV[1] then redis.call('HSET', KEYS[1], 'sent', 1) end
-                redis.call('DEL', KEYS[2])
-            end
-            return 'true'
-            """, [Key(message.UserId), Key(message.UserId) + ":delivery"],
+        redis.ExecuteScriptAsync<bool>(MarkDeliveredScript, [Key(message.UserId), Key(message.UserId) + ":delivery"],
             [message.OperationId.ToString(), deliveryId.ToString()], new { }, ct);
 
     public Task ReleaseDelivery(DeliverEmailCode message, Guid deliveryId, CancellationToken ct) =>
-        redis.ExecuteScriptAsync<bool>("""
-            if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('DEL', KEYS[1]) end
-            return 'true'
-            """, [Key(message.UserId) + ":delivery"], [deliveryId.ToString()], new { }, ct);
+        redis.ExecuteScriptAsync<bool>(ReleaseDeliveryScript, [Key(message.UserId) + ":delivery"],
+            [deliveryId.ToString()], new { }, ct);
 
     public async Task<EmailCodeStatus> Verify(VerifyEmailCode message, string digest, CancellationToken ct)
     {

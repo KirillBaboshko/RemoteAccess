@@ -20,14 +20,21 @@ public sealed class UpdateDeviceAgentHandler(IDevicesRepository devices, IUnitOf
         var device = await devices.GetDeviceById(new DeviceId(request.DeviceId), cancellationToken);
         if (device is null || device.OwnerId.Value != request.UserId)
             throw new ApplicationErrorException(ErrorKind.NotFound, ValidationErrorMessages.DeviceNotFound, "device_not_found");
+
         await limiter.EnsureAllowedAsync($"device-credentials:{request.UserId:D}", options.Value.AgentCredentialUpdatesPerMinute,
             TimeSpan.FromMinutes(1), cancellationToken);
+
         var credentials = request.Credentials;
-        if (device.RegistrationId == credentials.RegistrationId && DeviceKey.Matches(credentials.DeviceKey, device.AgentKeyHash))
+        var credentialsUnchanged = device.RegistrationId == credentials.RegistrationId
+            && DeviceKey.Matches(credentials.DeviceKey, device.AgentKeyHash);
+
+        if (credentialsUnchanged)
             return new(device.Id.Value, device.RegistrationId, device.AgentVersion, device.IsAgentEnabled);
+
         if (device.AgentVersion != credentials.ExpectedAgentVersion)
             throw new ApplicationErrorException(ErrorKind.Conflict, ValidationErrorMessages.DeviceAgentVersionConflict,
                 "device_agent_version_conflict");
+
         device.UpdateAgentCredentials(credentials.RegistrationId, DeviceKey.Hash(credentials.DeviceKey));
         await publisher.PublishStatusChanged(device, cancellationToken);
         try
@@ -39,6 +46,7 @@ public sealed class UpdateDeviceAgentHandler(IDevicesRepository devices, IUnitOf
             throw new ApplicationErrorException(ErrorKind.Conflict, ValidationErrorMessages.DeviceRegistrationConflict,
                 "device_registration_conflict");
         }
+
         return new(device.Id.Value, device.RegistrationId, device.AgentVersion, device.IsAgentEnabled);
     }
 }
